@@ -3,6 +3,21 @@ part of 'gameplay_screen.dart';
 
 /// Target area, feedback and option-card builders for [GameplayScreen].
 extension GameplayOptions on _GameplayScreenState {
+  /// Rules where color can carry information the player needs. For these we
+  /// draw a color code on each shape and describe options to screen readers
+  /// (color names + shapes: the same information sighted players see, never
+  /// the correctness of an option).
+  bool _colorSensitive(Puzzle puzzle) => const {
+    PuzzleRule.colorPattern,
+    PuzzleRule.findMissing,
+    PuzzleRule.sequenceNext,
+    PuzzleRule.matchIdentical,
+    PuzzleRule.oddOneOut,
+  }.contains(puzzle.rule);
+
+  String _describeItems(List<ShapeItem> items) =>
+      items.map((i) => i.description).join(', ');
+
   Widget _buildTargetArea(BuildContext context, GameplayLevel level) {
     final theme = Theme.of(context);
     return AnimatedBuilder(
@@ -25,13 +40,25 @@ extension GameplayOptions on _GameplayScreenState {
           ),
           boxShadow: MiToosaTheme.shadowElevated,
         ),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: MiToosaTheme.spacingMd,
-          runSpacing: MiToosaTheme.spacingMd,
-          children: level.puzzle.targetItems
-              .map((item) => ShapeRenderer(item: item, size: 44))
-              .toList(),
+        child: Semantics(
+          container: true,
+          label: _colorSensitive(level.puzzle)
+              ? 'Target: ${_describeItems(level.puzzle.targetItems)}'
+              : null,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: MiToosaTheme.spacingMd,
+            runSpacing: MiToosaTheme.spacingMd,
+            children: level.puzzle.targetItems
+                .map(
+                  (item) => ShapeRenderer(
+                    item: item,
+                    size: 44,
+                    showColorCode: _colorSensitive(level.puzzle),
+                  ),
+                )
+                .toList(),
+          ),
         ),
       ),
     );
@@ -225,7 +252,9 @@ extension GameplayOptions on _GameplayScreenState {
 
     return Semantics(
       button: true,
-      label: 'Option ${index + 1}',
+      label: _colorSensitive(level.puzzle)
+          ? 'Option ${index + 1}: ${_describeItems(option.items)}'
+          : 'Option ${index + 1}',
       hint: cardHint,
       child: GestureDetector(
         onTap: isCompleted
@@ -272,7 +301,13 @@ extension GameplayOptions on _GameplayScreenState {
             spacing: 6,
             runSpacing: 6,
             children: option.items
-                .map((item) => ShapeRenderer(item: item, size: 28))
+                .map(
+                  (item) => ShapeRenderer(
+                    item: item,
+                    size: 28,
+                    showColorCode: _colorSensitive(level.puzzle),
+                  ),
+                )
                 .toList(),
           ),
         ),

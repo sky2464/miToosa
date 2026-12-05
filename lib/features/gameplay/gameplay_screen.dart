@@ -6,6 +6,7 @@ import '../../core/models/gameplay_level.dart';
 import '../../core/engine/gameplay_engine.dart';
 import '../../core/engine/progression_engine.dart';
 import '../../core/models/puzzle.dart';
+import '../../core/models/shape_item.dart';
 import '../../core/content_provider.dart';
 import '../../widgets/shape_renderer.dart';
 import 'game_over_overlay.dart';
