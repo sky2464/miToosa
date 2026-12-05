@@ -1,4 +1,4 @@
-/// Widget tests for [ProgressScreen] — covers XP hero, cognitive radar,
+/// Widget tests for [ProgressScreen] — covers XP hero, recent performance,
 /// weekly bars, and achievement grid rendering against real provider data.
 library;
 
@@ -11,7 +11,6 @@ import 'package:mitoosa/features/main_app/progress_screen.dart';
 import 'package:mitoosa/theme/design_system.dart';
 import 'package:mitoosa/widgets/achievement_card.dart';
 import 'package:mitoosa/widgets/progress_ring.dart';
-import 'package:mitoosa/widgets/skill_radar.dart';
 import 'package:mitoosa/widgets/weekly_bars.dart';
 
 PlayerProgress _progressWith({int xp = 80, int streak = 0, int hearts = 5}) {
@@ -46,7 +45,7 @@ void main() {
       expect(find.text('80'), findsOneWidget);
     });
 
-    testWidgets('renders cognitive radar (SkillRadar)', (tester) async {
+    testWidgets('renders honest empty recent-performance card', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -55,8 +54,12 @@ void main() {
       });
       await tester.pumpWidget(_wrap(_progressWith()));
       await tester.pump();
-      expect(find.byType(SkillRadar), findsOneWidget);
-      expect(find.text('Cognitive map'), findsOneWidget);
+      expect(find.text('Recent performance'), findsOneWidget);
+      expect(
+        find.text('Complete levels to build your history.'),
+        findsOneWidget,
+      );
+      expect(find.text('Cognitive map'), findsNothing);
     });
 
     testWidgets('renders weekly bars chart', (tester) async {

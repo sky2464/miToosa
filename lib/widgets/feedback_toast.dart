@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/design_system.dart';
 
-/// Short, celebratory per-puzzle reward overlay ("IQ +1!", "+N XP") shown
+/// Short, celebratory per-puzzle reward overlay ("Perfect!", "+N XP") shown
 /// after a correct answer. Animates in with a spring easeOutBack scale+fade,
 /// holds briefly, then fades out. Additive to SessionCompleteOverlay — this
 /// is for instant reward, not end-of-session summary.

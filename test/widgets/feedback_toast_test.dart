@@ -10,14 +10,14 @@ void main() {
       MaterialApp(
         theme: AethericPulseDark.themeData,
         home: const Scaffold(
-          body: FeedbackToast(headline: 'IQ +1!', amount: '+10 XP'),
+          body: FeedbackToast(headline: 'Perfect!', amount: '+10 XP'),
         ),
       ),
     );
     // Drive in the spring animation.
     await tester.pump(const Duration(milliseconds: 280));
 
-    expect(find.text('IQ +1!'), findsOneWidget);
+    expect(find.text('Perfect!'), findsOneWidget);
     expect(find.text('+10 XP'), findsOneWidget);
     expect(find.byIcon(Icons.bolt_rounded), findsOneWidget);
 
@@ -58,7 +58,7 @@ void main() {
         MaterialApp(
           theme: AethericPulseLight.lightTheme,
           home: const Scaffold(
-            body: FeedbackToast(headline: 'IQ +1!', amount: '+10 XP'),
+            body: FeedbackToast(headline: 'Perfect!', amount: '+10 XP'),
           ),
         ),
       );
@@ -74,7 +74,7 @@ void main() {
       );
 
       // textTheme.bodyMedium and bodyLarge are non-null in lightTheme (Phase 2 guard).
-      expect(find.text('IQ +1!'), findsOneWidget);
+      expect(find.text('Perfect!'), findsOneWidget);
       expect(find.text('+10 XP'), findsOneWidget);
 
       // Drain timers.
