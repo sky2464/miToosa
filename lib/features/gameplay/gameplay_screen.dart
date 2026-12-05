@@ -26,12 +26,16 @@ import '../../widgets/tutorial/tutorial_objective_strip.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/run_timer_overlay.dart';
 import '../auth/auth_provider.dart';
+import '../../data/active_session_repository.dart';
+import '../../widgets/free_games_depleted_sheet.dart';
+import '../progression/free_games_controller.dart';
 import 'gameplay_view_model.dart';
 
 part 'gameplay_screen_timers.dart';
 part 'gameplay_screen_header.dart';
 part 'gameplay_screen_options.dart';
 part 'gameplay_screen_footer.dart';
+part 'gameplay_screen_session.dart';
 
 class GameplayScreen extends ConsumerStatefulWidget {
   final TrackDefinition track;
@@ -209,6 +213,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
         if (!mounted) return;
         // Session complete: last puzzle in session
         if (_inSession && _sessionPuzzleIndex + 1 >= _sessionTotalPuzzles) {
+          _clearActiveSession();
           setState(() {
             _sessionCompleteActive = true;
             _sessionCompleteXP = newSessionXP;
@@ -220,6 +225,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           Navigator.pop(context);
           return;
         }
+        _persistSessionAdvance(widget.levelIndex + 1, newSessionXP);
         Navigator.pushReplacement(
           context,
           PageRouteBuilder(
@@ -455,7 +461,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
                   ),
                 );
               },
-              onBackToTrack: () => Navigator.pop(context),
+              onBackToTrack: () {
+                _clearActiveSession();
+                Navigator.pop(context);
+              },
             ),
           // ─── Session complete overlay ─────────────────────
           if (_sessionCompleteActive)
@@ -464,17 +473,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
               sessionXP: _sessionCompleteXP,
               hasNextLevel:
                   widget.levelIndex + 1 < widget.track.targetLevelCount,
-              onNextLevel: () {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => GameplayScreen(
-                      track: widget.track,
-                      levelIndex: widget.levelIndex + 1,
-                    ),
-                  ),
-                );
-              },
+              onNextLevel: _startAnotherGame,
               onBackToTrack: () => Navigator.pop(context),
             ),
         ],
