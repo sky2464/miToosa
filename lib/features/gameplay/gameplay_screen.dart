@@ -334,7 +334,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
           hintUsed: next.hintUsed,
         );
         final headline = stars >= 4
-            ? 'IQ +1!'
+            ? 'Perfect!'
             : stars >= 2
             ? 'Nice!'
             : 'Got it';

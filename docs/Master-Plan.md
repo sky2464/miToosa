@@ -115,7 +115,7 @@ Status key: ⬜ Backlog · 🟦 Todo · 🟨 In Progress · ✅ Done · 🚫 Blo
 | BL-42 | Feature: Five-puzzle session contract | Feature | L | EP-06 | P0 | ⬜ Backlog |
 | BL-43 | Chore: Real product-analytics instrumentation | Chore | M | EP-01 | P1 | ⬜ Backlog |
 | BL-44 | Feature: Working adaptive difficulty and rule curriculum | Feature | M | EP-06 | P1 | ⬜ Backlog |
-| BL-45 | Chore: Truthful progress statistics and copy | Chore | M | EP-01 | P1 | ⬜ Backlog |
+| BL-45 | Chore: Truthful progress statistics and copy | Chore | M | EP-01 | P1 | ✅ Completed |
 | BL-46 | Chore: Cohesive Aetheric Pulse visual system | Chore | L | EP-04 | P1 | ⬜ Backlog |
 | BL-47 | Chore: Accessible puzzle content (non-color alternatives) | Chore | M | EP-06 | P1 | ⬜ Backlog |
 | BL-48 | Chore: Coordinated game-feel feedback (animation/SFX/haptics) | Chore | M | EP-04 | P1 | ⬜ Backlog |

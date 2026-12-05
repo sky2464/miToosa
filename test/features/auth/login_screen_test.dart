@@ -90,7 +90,7 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('Unlock Your Cognitive Potential'),
+        find.text('Train your mind, one puzzle at a time'),
         findsOneWidget,
         reason: 'bodyMedium must resolve to a non-null style',
       );

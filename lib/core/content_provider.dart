@@ -113,14 +113,12 @@ class ContentProvider {
     );
 
     final successMessages = [
-      'IQ +1! 🧠',
-      'Synapse Connected! ⚡',
-      'Memory Boost! 💪',
-      'Dopamine Hit! 🎯',
-      'Neuron Chain Formed! 🔗',
-      'Genius Pattern! ✨',
-      'Big Brain Move! 🧬',
-      'Neural Pathway Built! 🛤️',
+      'Nice one! ✨',
+      'Well played! 🎯',
+      'Correct! ✅',
+      'Sharp thinking! 💡',
+      'Great pattern spotting! 🔍',
+      'On a roll! 🔥',
     ];
     final messageIdx = Random.secure().nextInt(successMessages.length);
 

@@ -170,7 +170,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       ),
                       const SizedBox(height: AethericPulseDark.spaceSm),
                       Text(
-                        'Unlock Your Cognitive Potential',
+                        'Train your mind, one puzzle at a time',
                         style: Theme.of(context).textTheme.bodyMedium,
                         textAlign: TextAlign.center,
                       ),

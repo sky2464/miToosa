@@ -8,7 +8,6 @@ import '../../theme/design_tokens.dart';
 import '../../widgets/achievement_card.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/progress_ring.dart';
-import '../../widgets/skill_radar.dart';
 import '../../widgets/stat_pill.dart';
 import '../../widgets/weekly_bars.dart';
 import '../achievements/achievements_screen.dart';
@@ -16,7 +15,7 @@ import '../engagement/daily_reward_controller.dart';
 import '../engagement/daily_reward_prompt.dart';
 import '../streak/streak_calendar_screen.dart';
 
-/// Progress screen — XP hero, cognitive radar, weekly activity, achievements.
+/// Progress screen — XP hero, recent performance, weekly activity, achievements.
 class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});
 
@@ -42,69 +41,20 @@ class _ProgressBody extends ConsumerWidget {
   final PlayerProgress progress;
   const _ProgressBody({required this.progress});
 
-  // Derive 6 skill scores from adaptive history + level stars.
-  // These are approximations — the engine doesn't expose per-skill scores yet.
-  List<SkillScore> _deriveSkills() {
-    final history = progress.adaptiveHistory;
-    final base = history.isEmpty
-        ? 50
-        : (history.reduce((a, b) => a + b) / history.length * 20).clamp(0, 100);
-    final totalStars = progress.levelStars.values.fold<int>(0, (a, b) => a + b);
-    final starScore = (totalStars * 1.0).clamp(0, 100).toInt();
-    final blended = ((base + starScore) / 2).toInt();
-    return [
-      SkillScore(
-        name: 'Pattern Recognition',
-        value: blended.toDouble(),
-        color: AP.blueLight,
-      ),
-      SkillScore(
-        name: 'Working Memory',
-        value: (blended + 8).clamp(0, 100).toDouble(),
-        color: AP.cyan,
-      ),
-      SkillScore(
-        name: 'Logical Reasoning',
-        value: (blended + 16).clamp(0, 100).toDouble(),
-        color: AP.purple,
-      ),
-      SkillScore(
-        name: 'Reaction Speed',
-        value: (blended + 24).clamp(0, 100).toDouble(),
-        color: AP.orange,
-      ),
-      SkillScore(
-        name: 'Spatial Sense',
-        value: (blended - 8).clamp(0, 100).toDouble(),
-        color: AP.emerald,
-      ),
-      SkillScore(
-        name: 'Focus',
-        value: (blended + 11).clamp(0, 100).toDouble(),
-        color: AP.pink,
-      ),
-    ];
-  }
-
-  List<int> _deriveWeeklyXp() {
+  /// Days played in the last 7 (index 6 = today), taken from saved play
+  /// history only: 1 if the player played that day, otherwise 0. No XP is
+  /// estimated, so every bar traces to a recorded session.
+  List<int> _deriveWeeklyActivity() {
     final today = DateTime.now();
-    // play history is a list of DateTime — count plays per day, multiply by avg 4 XP
+    final todayDate = DateTime(today.year, today.month, today.day);
     final byDay = List<int>.filled(7, 0);
     for (final d in progress.playHistory) {
-      final diff = today.difference(DateTime(d.year, d.month, d.day)).inDays;
+      final diff = todayDate
+          .difference(DateTime(d.year, d.month, d.day))
+          .inDays;
       if (diff >= 0 && diff < 7) {
-        byDay[6 - diff] += 4; // rough XP estimate per play
+        byDay[6 - diff] = 1;
       }
-    }
-    // Override today with real dailyXP if available
-    if (progress.dailyXPDate != null &&
-        DateTime(
-              progress.dailyXPDate!.year,
-              progress.dailyXPDate!.month,
-              progress.dailyXPDate!.day,
-            ) ==
-            DateTime(today.year, today.month, today.day)) {
-      byDay[6] = progress.dailyXP;
     }
     return byDay;
   }
@@ -141,8 +91,12 @@ class _ProgressBody extends ConsumerWidget {
     final levelXp = xp % 1000;
     final levelPct = levelXp / 10.0; // 0–100
     final totalStars = progress.levelStars.values.fold<int>(0, (a, b) => a + b);
-    final skills = _deriveSkills();
-    final weekly = _deriveWeeklyXp();
+    final history = progress.adaptiveHistory;
+    final avgStars = history.isEmpty
+        ? 0.0
+        : history.reduce((a, b) => a + b) / history.length;
+    final weekly = _deriveWeeklyActivity();
+    final daysPlayed = weekly.fold<int>(0, (a, b) => a + b);
     final achievements = _buildAchievements();
     final unlockedCount = achievements.where((a) => a.unlocked).length;
 
@@ -342,85 +296,56 @@ class _ProgressBody extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
 
-        // ── Cognitive radar ───────────────────────────────────────────────
+        // ── Recent performance (recorded results only) ────────────────────
         GlassCard(
           borderRadius: 24,
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: Text(
-                      'Cognitive map',
-                      overflow: TextOverflow.ellipsis,
-                      style: AP.headlineMd().copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text('7-DAY DELTA', style: AP.eyebrow()),
-                ],
+              Text(
+                'Recent performance',
+                style: AP.headlineMd().copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  SkillRadar(skills: skills),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      children: skills.map((s) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 3),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: s.color,
-                                  borderRadius: BorderRadius.circular(2),
-                                  boxShadow: [
-                                    BoxShadow(color: s.color, blurRadius: 6),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  s.name,
-                                  style: const TextStyle(
-                                    fontFamily: 'Inter',
-                                    fontSize: 10.5,
-                                    color: AP.fgSecondary,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                '${s.value.toInt()}',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: s.color,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
+              if (history.isEmpty)
+                const Text(
+                  'Complete levels to build your history.',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    color: AP.fgMeta,
                   ),
-                ],
-              ),
+                )
+              else
+                Semantics(
+                  label:
+                      'Average ${avgStars.toStringAsFixed(1)} stars over your last ${history.length} levels',
+                  child: Row(
+                    children: [
+                      Text(
+                        avgStars.toStringAsFixed(1),
+                        style: AP.headlineMd().copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'average stars over your last ${history.length} level${history.length == 1 ? '' : 's'}',
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12,
+                            color: AP.fgMeta,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
@@ -444,9 +369,10 @@ class _ProgressBody extends ConsumerWidget {
                     ),
                   ),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '${weekly.fold<int>(0, (a, b) => a + b)}',
+                        '$daysPlayed',
                         style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11,
@@ -455,9 +381,8 @@ class _ProgressBody extends ConsumerWidget {
                           fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
-                      const SizedBox(width: 4),
                       const Text(
-                        ' XP earned',
+                        '/7 days',
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11,
