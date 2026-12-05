@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/content_provider.dart';
 import '../../core/models/gameplay_level.dart';
 import '../../theme/design_system.dart';
+import '../../data/active_session_repository.dart';
 import '../../data/player_progress_provider.dart';
 import '../../widgets/free_games_depleted_sheet.dart';
 import '../../widgets/how_to_play_modal.dart';
@@ -18,6 +19,32 @@ Future<void> showDifficultyWithTutorialGate(
   required TrackDefinition track,
   required int levelIndex,
 }) async {
+  // BL-42: an interrupted session resumes without charging another game.
+  const sessions = ActiveSessionRepository();
+  final active = await sessions.load();
+  if (active != null && active.trackId == track.id && context.mounted) {
+    final tier = DifficultyTier.values.firstWhere(
+      (t) => t.name == active.difficultyName,
+      orElse: () => DifficultyTier.easy,
+    );
+    final resumeAt = active.currentLevelIndex < track.targetLevelCount
+        ? active.currentLevelIndex
+        : active.startLevelIndex;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => GameplayScreen(
+          track: track,
+          levelIndex: resumeAt,
+          initialDifficulty: tier,
+          sessionStartLevelIndex: active.startLevelIndex,
+          sessionXP: active.sessionXP,
+        ),
+      ),
+    );
+    return;
+  }
+  if (!context.mounted) return;
+
   final progress = await ref.read(playerProgressProvider.future);
   final tutorial = ContentProvider().tutorials.forTrack(track.id);
   final needsTutorial =
@@ -74,6 +101,16 @@ void showTrackDifficultySheet(
 
         switch (result) {
           case GameStartResult.started:
+            await const ActiveSessionRepository().save(
+              ActiveSession(
+                trackId: track.id,
+                startLevelIndex: levelIndex,
+                currentLevelIndex: levelIndex,
+                difficultyName: tier.name,
+                sessionXP: 0,
+              ),
+            );
+            if (!context.mounted) return;
             await Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => GameplayScreen(
