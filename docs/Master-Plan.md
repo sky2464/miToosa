@@ -1,7 +1,7 @@
 # Master-Plan
 
 > **Source of truth for active work.** Completed work lives in `Docs/archived/` — see Completed This Cycle for links.
-> **Last updated:** 2026-10-17 (BL-39/BL-40/BL-41 Status synced to shipped)
+> **Last updated:** 2026-12-12 (BL-42/BL-45/BL-47 Status synced to shipped)
 
 ## Project Charter
 
@@ -112,12 +112,12 @@ Status key: ⬜ Backlog · 🟦 Todo · 🟨 In Progress · ✅ Done · 🚫 Blo
 | BL-39 | Chore: Puzzle correctness audit and solvability fixes (23 rules) | Chore | L | EP-06 | P0 | ✅ Completed (PR #58) |
 | BL-40 | Chore: Durable saves, validated migration, and recovery UI | Chore | L | EP-01 | P0 | ✅ Completed (PR #59) |
 | BL-41 | Chore: Atomic puzzle-result commits and reward integrity | Chore | M | EP-06 | P0 | ✅ Completed (PR #65) |
-| BL-42 | Feature: Five-puzzle session contract | Feature | L | EP-06 | P0 | ⬜ Backlog |
+| BL-42 | Feature: Five-puzzle session contract | Feature | L | EP-06 | P0 | ✅ Completed (PR #74) |
 | BL-43 | Chore: Real product-analytics instrumentation | Chore | M | EP-01 | P1 | ⬜ Backlog |
 | BL-44 | Feature: Working adaptive difficulty and rule curriculum | Feature | M | EP-06 | P1 | ⬜ Backlog |
-| BL-45 | Chore: Truthful progress statistics and copy | Chore | M | EP-01 | P1 | ✅ Completed |
+| BL-45 | Chore: Truthful progress statistics and copy | Chore | M | EP-01 | P1 | ✅ Completed (PR #75) |
 | BL-46 | Chore: Cohesive Aetheric Pulse visual system | Chore | L | EP-04 | P1 | ⬜ Backlog |
-| BL-47 | Chore: Accessible puzzle content (non-color alternatives) | Chore | M | EP-06 | P1 | ⬜ Backlog |
+| BL-47 | Chore: Accessible puzzle content (non-color alternatives) | Chore | M | EP-06 | P1 | ✅ Completed (PR #76) |
 | BL-48 | Chore: Coordinated game-feel feedback (animation/SFX/haptics) | Chore | M | EP-04 | P1 | ⬜ Backlog |
 | BL-49 | Chore: Physical-device performance baselines | Chore | M | EP-01 | P1 | ⬜ Backlog |
 | BL-50 | Chore: Native integration journey tests | Chore | M | EP-01 | P1 | ⬜ Backlog |
