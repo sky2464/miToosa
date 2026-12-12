@@ -24,8 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Level results** — stars, XP, bests, achievements, and heart refuel commit atomically so first-level and concurrent writes are not lost (BL-41)
 
 ### Changed
-- **Non-color cues** — color-dependent puzzles now carry shape or text cues so they are playable without color vision (BL-47, #76)
-- **Truthful progress** — statistics and copy reflect what the player actually did (BL-45, #75)
+- **Non-color cues** — color-dependent puzzles draw a unique two-letter color code on shapes and describe options and target to screen readers (BL-47, #76)
+- **Truthful progress** — removed the fabricated per-skill radar and estimated weekly XP in favour of recorded-results stats, and dropped IQ/neuro claims from copy (BL-45, #75)
 - **Modularization** — gameplay screen and player progress split under the 500-line budget, enforced by a test (BL-38, #73, #77)
 - **Engagement navigation** — semantic labels and 44pt minimum tap targets on new Progress navigation rows (partial BL-36)
 - **Core accessibility** — onboarding, navigation, gameplay, and Settings honor VoiceOver labels, 44pt targets, large text, and reduced motion (BL-36). Physical-device smoke stays a manual gate.
