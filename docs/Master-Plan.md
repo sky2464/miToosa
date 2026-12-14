@@ -125,6 +125,7 @@ Status key: ⬜ Backlog · 🟦 Todo · 🟨 In Progress · ✅ Done · 🚫 Blo
 | BL-52 | Chore: Production asset inventory and completeness | Chore | S | EP-01 | P2 | ⬜ Backlog |
 | BL-53 | Feature: Reviewed content and replayability process | Feature | M | EP-06 | P2 | ⬜ Backlog |
 | BL-54 | Chore: Localization readiness (externalize text) | Chore | M | EP-05 | P2 | ⬜ Backlog |
+| BL-55 | Chore: Playable-game readiness plan (umbrella; QR spinner, build health, launch gates) — [spec](archived/spec-BL-55.md) | Chore | XL | EP-01 | P0 | 🟦 Todo (spec draft, awaiting approval) |
 
 ## Epics
 
