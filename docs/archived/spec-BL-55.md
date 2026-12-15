@@ -4,7 +4,7 @@
 > **Epic:** EP-01 (umbrella over EP-01/02/04/06 backlog)
 > **Status:** 🟦 Todo (draft — awaiting owner approval; no code changed)
 > **Estimate:** XL (umbrella; delivered through the child stories below)
-> **Clarity:** `needs-interview` (2 open decisions)
+> **Clarity:** `needs-interview` (all decisions answered; awaiting approval)
 > **Spec created:** 2026-12-14
 
 ## Context
@@ -28,8 +28,8 @@ Navid reported that the QR code on the multiplayer host screen is stuck on a spi
 | Q# | Question | Answer |
 |----|----------|--------|
 | Q1 | Multiplayer for v1.5.1: hide, build, or "coming soon"? | **Hide it** (Navid, 2026-12-14). WP-1 uses the hide path. |
-| Q2 | Is web a supported target or dev preview only? | **Pending** (recommended: dev preview only) |
-| Q3 | Does TestFlight QA (BL-25) wait for the five-puzzle work and the stage-2 polish? | **Pending** (recommended: BL-25 step 3.3 is reworded for five puzzles and runs once, after WP-1 to WP-4) |
+| Q2 | Is web a supported target or dev preview only? | **Dev preview now; supported target later** (Navid, 2026-12-15) |
+| Q3 | Does TestFlight QA (BL-25) wait for the five-puzzle work and the stage-2 polish? | **Wait** (Navid, 2026-12-15): BL-25 TestFlight QA runs after WP-1 to WP-4; step 3.3 reworded for five puzzles. |
 
 #### Documented assumptions
 
@@ -65,7 +65,7 @@ Each criterion is Must (blocks launch), Should (launch-quality), or Could.
 - **Must:** `flutter pub get`, `dart analyze lib test` and `flutter test` run clean on `main`; record the real test count in Master-Plan.
 - **Must:** iOS simulator and device builds succeed (resolve F5).
 - **Should:** macOS target raised to what plugins require (F6).
-- **Could:** web release build fixed, or web documented as unsupported (F7, Q2).
+- **Could:** web release build fixed (F7); web is dev preview only for v1.5.1 and becomes a supported target later.
 
 ### WP-1 — Remove the multiplayer dead end (decided: hide)
 - **If hide (recommended):** **Must** remove the Settings row (F3); keep `lib/features/local_play/` parked per LP-01; add a widget test that Settings has no Local-play entry; update `deferral-LP-01.md` to say the entry is removed.
@@ -110,8 +110,8 @@ Each criterion is Must (blocks launch), Should (launch-quality), or Could.
 ## Open decisions
 
 1. ~~Multiplayer for v1.5.1~~ — decided: hide.
-2. Web: supported target or dev preview only (recommended: preview only).
-3. Does BL-25 TestFlight QA wait for WP-1 to WP-4 (recommended: yes).
+2. ~~Web~~ — decided: dev preview now, supported target later.
+3. ~~TestFlight QA timing~~ — decided: waits for WP-1 to WP-4.
 
 ## Approval gate
 
