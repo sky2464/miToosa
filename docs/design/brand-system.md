@@ -32,8 +32,8 @@ ConfettiBurst (new), realm section headers (new), game-mode cards (new).
 |---|---|
 | Correct answer | FeedbackToast, emerald |
 | Run results with a new best or ≥80% correct | ConfettiBurst + score headline |
-| Realm cleared | (planned) confetti + realm-complete card |
-| Streak milestone | (planned) streak badge pulse |
+| Realm cleared | Realm-complete dialog with confetti, shown once per realm |
+| Streak milestone (3, 7, 14, 30…) | Streak pill pulses three times |
 
 ## Accessibility rules
 Colour never the only signal (shape colour codes exist); 44pt targets; Semantics labels on
