@@ -19,7 +19,7 @@ void main() {
   test('tutorial definitions cover all tracks and puzzle rules', () async {
     final provider = ContentProvider();
     await provider.init();
-    expect(provider.tutorials.definitions.length, 23);
+    expect(provider.tutorials.definitions.length, 30);
     provider.tutorials.validateAgainstTracks(provider.tracks);
   });
 

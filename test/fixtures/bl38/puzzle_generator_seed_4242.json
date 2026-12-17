@@ -21,5 +21,12 @@
   "physicsGravity": "physicsGravity|Which is heaviest?|t:triangle:blue|o:=3 kg;=10 kg;=4 kg;=9 kg|c:",
   "physicsMomentum": "physicsMomentum|2kg at 2m/s → hits ← 2kg at 1m/s\nWhich way?|t:circle:blue,circle:blue,star:yellow,circle:red,circle:red|o:=Stopped;=Right →;=← Left|c:",
   "physicsBalance": "physicsBalance|5kg at 1m = ?kg at 1m\nBalance the lever!|t:square:blue,square:blue,square:blue,square:blue,square:blue,triangle:yellow,diamond:green|o:=3;=5;=8;=4|c:",
-  "numberGrid": "numberGrid|Complete the grid:\n2  3\n1  ?\n(rows sum equal)|t:|o:=4;=3;=2;=1|c:"
+  "numberGrid": "numberGrid|Complete the grid:\n2  3\n1  ?\n(rows sum equal)|t:|o:=4;=3;=2;=1|c:",
+  "rotationMatch": "rotationMatch|The arrow ← turns 90° clockwise. Where does it point?|t:star:teal|o:=↑;=→;=↓;=←|c:",
+  "ruleDiscovery": "ruleDiscovery|Find the hidden rule:\n6 → 24,  5 → 20,  8 → 32\n7 → ?|t:|o:=28;=25;=31;=26|c:",
+  "analogyComplete": "analogyComplete|Sun is to Day as Moon is to…?|t:|o:=Sock;=Down;=Cut;=Night|c:",
+  "numberSequence": "numberSequence|What comes next?\n7, 10, 13, 16, 19, ?|t:|o:=20;=22;=23;=25|c:",
+  "trajectoryPredict": "trajectoryPredict|Same launch speed, no air resistance. Which angle sends the ball farthest?|t:circle:orange|o:=80°;=45°;=20°;=35°|c:",
+  "wavePattern": "wavePattern|The wave repeats. What bar comes next?\n▁ ▃ ▄ ▃ ▁ ▃ ▄ ▃  ?|t:|o:=▁;=▂;=▃;=▄|c:",
+  "pendulumSwing": "pendulumSwing|A pendulum swings with a period of 1 s. A string 4× as long gives a period of how many seconds?|t:circle:pink|o:=4;=7;=2;=6|c:"
 }

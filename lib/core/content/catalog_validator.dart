@@ -23,7 +23,7 @@ class CatalogValidationException implements Exception {
 class CatalogValidator {
   CatalogValidator._();
 
-  static const int expectedTrackCount = 23;
+  static const int expectedTrackCount = 30;
 
   static const String _iconAssetPrefix = 'assets/images/icons/';
 

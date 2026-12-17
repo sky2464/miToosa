@@ -33,6 +33,14 @@ enum PuzzleRule {
   physicsBalance, // Lever/fulcrum balance puzzles
   // ── Advanced Logic ──
   numberGrid, // Sudoku-style number placement
+  // ── IQ & Reasoning (ported from iToosa) ──
+  rotationMatch, // Where does a rotated arrow point?
+  ruleDiscovery, // Infer the hidden input→output rule
+  analogyComplete, // A is to B as C is to ?
+  numberSequence, // Next number in a sequence
+  trajectoryPredict, // Projectile launch angles
+  wavePattern, // Repeating wave bars
+  pendulumSwing, // Pendulum period vs. length
 }
 
 class PuzzleOption extends Equatable {

@@ -638,5 +638,201 @@
         "label": "Try again"
       }
     ]
+  },
+  {
+    "trackId": "track_24",
+    "rule": "rotationMatch",
+    "goal": "Pick where the rotated arrow points.",
+    "steps": [
+      "Read the goal for Rotation Realm.",
+      "Try the mini puzzle below.",
+      "Tap the correct answer to continue."
+    ],
+    "demoType": "sequence",
+    "correctAction": "correct",
+    "objectiveTemplate": "Pick where the rotated arrow points.",
+    "demoPrompt": "Practice: Rotate the arrow",
+    "demoOptions": [
+      {
+        "id": "wrong_a",
+        "label": "Not this one"
+      },
+      {
+        "id": "correct",
+        "label": "Correct answer"
+      },
+      {
+        "id": "wrong_b",
+        "label": "Try again"
+      }
+    ]
+  },
+  {
+    "trackId": "track_25",
+    "rule": "ruleDiscovery",
+    "goal": "Find the rule, then apply it to the last number.",
+    "steps": [
+      "Read the goal for Rule Hunter.",
+      "Try the mini puzzle below.",
+      "Tap the correct answer to continue."
+    ],
+    "demoType": "math",
+    "correctAction": "correct",
+    "objectiveTemplate": "Find the rule, then apply it to the last number.",
+    "demoPrompt": "Practice: Spot the rule",
+    "demoOptions": [
+      {
+        "id": "wrong_a",
+        "label": "Not this one"
+      },
+      {
+        "id": "correct",
+        "label": "Correct answer"
+      },
+      {
+        "id": "wrong_b",
+        "label": "Try again"
+      }
+    ]
+  },
+  {
+    "trackId": "track_26",
+    "rule": "analogyComplete",
+    "goal": "Pick the word that completes the analogy.",
+    "steps": [
+      "Read the goal for Analogy Bridge.",
+      "Try the mini puzzle below.",
+      "Tap the correct answer to continue."
+    ],
+    "demoType": "math",
+    "correctAction": "correct",
+    "objectiveTemplate": "Pick the word that completes the analogy.",
+    "demoPrompt": "Practice: Complete the analogy",
+    "demoOptions": [
+      {
+        "id": "wrong_a",
+        "label": "Not this one"
+      },
+      {
+        "id": "correct",
+        "label": "Correct answer"
+      },
+      {
+        "id": "wrong_b",
+        "label": "Try again"
+      }
+    ]
+  },
+  {
+    "trackId": "track_27",
+    "rule": "numberSequence",
+    "goal": "Work out the pattern and pick the next number.",
+    "steps": [
+      "Read the goal for Number Chains.",
+      "Try the mini puzzle below.",
+      "Tap the correct answer to continue."
+    ],
+    "demoType": "math",
+    "correctAction": "correct",
+    "objectiveTemplate": "Work out the pattern and pick the next number.",
+    "demoPrompt": "Practice: Next in line",
+    "demoOptions": [
+      {
+        "id": "wrong_a",
+        "label": "Not this one"
+      },
+      {
+        "id": "correct",
+        "label": "Correct answer"
+      },
+      {
+        "id": "wrong_b",
+        "label": "Try again"
+      }
+    ]
+  },
+  {
+    "trackId": "track_28",
+    "rule": "trajectoryPredict",
+    "goal": "Pick the launch angle that fits the question.",
+    "steps": [
+      "Read the goal for Launch Lab.",
+      "Try the mini puzzle below.",
+      "Tap the correct answer to continue."
+    ],
+    "demoType": "physics",
+    "correctAction": "correct",
+    "objectiveTemplate": "Pick the launch angle that fits the question.",
+    "demoPrompt": "Practice: Pick the angle",
+    "demoOptions": [
+      {
+        "id": "wrong_a",
+        "label": "Not this one"
+      },
+      {
+        "id": "correct",
+        "label": "Correct answer"
+      },
+      {
+        "id": "wrong_b",
+        "label": "Try again"
+      }
+    ]
+  },
+  {
+    "trackId": "track_29",
+    "rule": "wavePattern",
+    "goal": "Pick the bar that continues the wave.",
+    "steps": [
+      "Read the goal for Wave Rider.",
+      "Try the mini puzzle below.",
+      "Tap the correct answer to continue."
+    ],
+    "demoType": "sequence",
+    "correctAction": "correct",
+    "objectiveTemplate": "Pick the bar that continues the wave.",
+    "demoPrompt": "Practice: Continue the wave",
+    "demoOptions": [
+      {
+        "id": "wrong_a",
+        "label": "Not this one"
+      },
+      {
+        "id": "correct",
+        "label": "Correct answer"
+      },
+      {
+        "id": "wrong_b",
+        "label": "Try again"
+      }
+    ]
+  },
+  {
+    "trackId": "track_30",
+    "rule": "pendulumSwing",
+    "goal": "Period grows with the square root of length.",
+    "steps": [
+      "Read the goal for Pendulum Pulse.",
+      "Try the mini puzzle below.",
+      "Tap the correct answer to continue."
+    ],
+    "demoType": "physics",
+    "correctAction": "correct",
+    "objectiveTemplate": "Period grows with the square root of length.",
+    "demoPrompt": "Practice: Time the swing",
+    "demoOptions": [
+      {
+        "id": "wrong_a",
+        "label": "Not this one"
+      },
+      {
+        "id": "correct",
+        "label": "Correct answer"
+      },
+      {
+        "id": "wrong_b",
+        "label": "Try again"
+      }
+    ]
   }
 ]

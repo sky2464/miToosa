@@ -228,5 +228,75 @@
     "category": "spatial",
     "iconAsset": "assets/images/icons/track_spatial.png",
     "levelCount": 15
+  },
+  {
+    "id": "track_24",
+    "name": "Rotation Realm",
+    "subtitle": "Turn the arrow in your head",
+    "rule": "rotationMatch",
+    "icon": "🧭",
+    "category": "spatial",
+    "iconAsset": "assets/images/icons/track_spatial.png",
+    "levelCount": 15
+  },
+  {
+    "id": "track_25",
+    "name": "Rule Hunter",
+    "subtitle": "Crack the hidden rule",
+    "rule": "ruleDiscovery",
+    "icon": "🕵️",
+    "category": "logic",
+    "iconAsset": "assets/images/icons/track_logic_gates.png",
+    "levelCount": 15
+  },
+  {
+    "id": "track_26",
+    "name": "Analogy Bridge",
+    "subtitle": "A is to B as C is to ?",
+    "rule": "analogyComplete",
+    "icon": "🌉",
+    "category": "logic",
+    "iconAsset": "assets/images/icons/track_sequence.png",
+    "levelCount": 15
+  },
+  {
+    "id": "track_27",
+    "name": "Number Chains",
+    "subtitle": "What number comes next?",
+    "rule": "numberSequence",
+    "icon": "🔢",
+    "category": "logic",
+    "iconAsset": "assets/images/icons/track_number_crunch.png",
+    "levelCount": 15
+  },
+  {
+    "id": "track_28",
+    "name": "Launch Lab",
+    "subtitle": "Angles and distance",
+    "rule": "trajectoryPredict",
+    "icon": "🎯",
+    "category": "spatial",
+    "iconAsset": "assets/images/icons/track_spatial.png",
+    "levelCount": 15
+  },
+  {
+    "id": "track_29",
+    "name": "Wave Rider",
+    "subtitle": "Follow the repeating wave",
+    "rule": "wavePattern",
+    "icon": "🌊",
+    "category": "memory",
+    "iconAsset": "assets/images/icons/track_sequence.png",
+    "levelCount": 15
+  },
+  {
+    "id": "track_30",
+    "name": "Pendulum Pulse",
+    "subtitle": "Longer string, slower swing",
+    "rule": "pendulumSwing",
+    "icon": "⏱️",
+    "category": "spatial",
+    "iconAsset": "assets/images/icons/track_spatial.png",
+    "levelCount": 15
   }
 ]

@@ -616,6 +616,13 @@ void main() {
       PuzzleRule.binaryDecode,
       PuzzleRule.cipherBreak,
       PuzzleRule.numberGrid,
+      PuzzleRule.rotationMatch,
+      PuzzleRule.ruleDiscovery,
+      PuzzleRule.analogyComplete,
+      PuzzleRule.numberSequence,
+      PuzzleRule.trajectoryPredict,
+      PuzzleRule.wavePattern,
+      PuzzleRule.pendulumSwing,
     ]) {
       test('$rule: no two options share the same label (stress test)', () {
         final gen = PuzzleGenerator(Random(77));
