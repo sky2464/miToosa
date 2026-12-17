@@ -8,6 +8,7 @@ import '../../core/engine/mission_engine.dart';
 import '../../data/mission_store.dart';
 import '../../data/mode_scores.dart';
 import '../../theme/design_tokens.dart';
+import '../../widgets/confetti_burst.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/shape_renderer.dart';
 
@@ -250,41 +251,48 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
 
   Widget _results(BuildContext context) {
     final s = _session;
+    final celebrate =
+        s.score > 0 && (_newBest || s.correctCount >= s.answeredCount * 0.8);
     return Scaffold(
       appBar: AppBar(title: Text(widget.mode.title)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                '${s.score} points',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displaySmall,
+      body: Stack(
+        children: [
+          if (celebrate) const Positioned.fill(child: ConfettiBurst()),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '${s.score} points',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.displaySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${s.correctCount} of ${s.answeredCount} correct'
+                    '${_newBest ? '  ·  New best!' : ''}',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  if (widget.mode != GameMode.daily)
+                    PrimaryButton(
+                      fullWidth: true,
+                      onPressed: () => setState(_start),
+                      child: const Text('Play again'),
+                    ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Done'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                '${s.correctCount} of ${s.answeredCount} correct'
-                '${_newBest ? '  ·  New best!' : ''}',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              if (widget.mode != GameMode.daily)
-                PrimaryButton(
-                  fullWidth: true,
-                  onPressed: () => setState(_start),
-                  child: const Text('Play again'),
-                ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Done'),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
