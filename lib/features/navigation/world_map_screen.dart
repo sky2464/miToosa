@@ -60,6 +60,28 @@ class _TracksBodyState extends State<_TracksBody> {
         .toList();
   }
 
+  List<Widget> _realmSections(BuildContext context, PlayerProgress progress) {
+    final catalog = ContentProvider().realms;
+    final byId = {for (final t in widget.tracks) t.id: t};
+    return [
+      for (final realm in catalog.realms)
+        _RealmSection(
+          realm: realm,
+          tracks: [
+            for (final id in realm.trackIds)
+              if (byId[id] != null) byId[id]!,
+          ],
+          progress: progress,
+          unlocked: catalog.isUnlocked(realm, progress.levelStars),
+          clearFraction: catalog.clearProgress(realm, progress.levelStars),
+          previousName: () {
+            final i = catalog.realms.indexOf(realm);
+            return i > 0 ? catalog.realms[i - 1].name : '';
+          }(),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final progress = widget.progress;
@@ -142,21 +164,118 @@ class _TracksBodyState extends State<_TracksBody> {
           onSelected: (f) => setState(() => _filter = f),
         ),
         const SizedBox(height: 16),
-        // AC-003: Featured track
-        if (featured != null) ...[
-          FeaturedTrack(
-            track: featured,
-            progress: progress,
-            onPlay: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => TrackDetailScreen(track: featured),
+        // Themed realms with linear unlock (all-tracks view)
+        if (_filter == 'all' && ContentProvider().realms.realms.isNotEmpty)
+          ..._realmSections(context, progress)
+        else ...[
+          // AC-003: Featured track
+          if (featured != null) ...[
+            FeaturedTrack(
+              track: featured,
+              progress: progress,
+              onPlay: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TrackDetailScreen(track: featured),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          // AC-003: 2-col TrackTile grid
+          if (rest.isNotEmpty)
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.05,
+              children: rest
+                  .map(
+                    (t) => TrackTile(
+                      track: t,
+                      progress: progress,
+                      onPlay: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => TrackDetailScreen(track: t),
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+        ],
+        const SizedBox(height: 16),
+        _StatsCard(progress: progress),
+      ],
+    );
+  }
+}
+
+// ─── Themed realm section ─────────────────────────────────────────────────────
+
+class _RealmSection extends StatelessWidget {
+  const _RealmSection({
+    required this.realm,
+    required this.tracks,
+    required this.progress,
+    required this.unlocked,
+    required this.clearFraction,
+    required this.previousName,
+  });
+
+  final Realm realm;
+  final List<TrackDefinition> tracks;
+  final PlayerProgress progress;
+  final bool unlocked;
+  final double clearFraction;
+  final String previousName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = APTheme.of(context);
+    final percent = (clearFraction * 100).round();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            container: true,
+            label: unlocked
+                ? '${realm.name}, ${realm.subtitle}, $percent percent cleared'
+                : '${realm.name}, locked. Clear $previousName to unlock.',
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  Text(realm.icon, style: const TextStyle(fontSize: 24)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(realm.name, style: theme.headlineMd()),
+                        Text(
+                          unlocked
+                              ? realm.subtitle
+                              : 'Clear $previousName to unlock',
+                          style: theme.label(color: theme.fgMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (unlocked)
+                    Text(
+                      '$percent%',
+                      style: theme.label(color: theme.brandBlue),
+                    )
+                  else
+                    Icon(Icons.lock_outline, size: 20, color: theme.fgMuted),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
-        ],
-        // AC-003: 2-col TrackTile grid
-        if (rest.isNotEmpty)
+          const SizedBox(height: 10),
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
@@ -164,23 +283,36 @@ class _TracksBodyState extends State<_TracksBody> {
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             childAspectRatio: 1.05,
-            children: rest
-                .map(
-                  (t) => TrackTile(
+            children: [
+              for (final t in tracks)
+                Opacity(
+                  opacity: unlocked ? 1 : 0.45,
+                  child: TrackTile(
                     track: t,
                     progress: progress,
-                    onPlay: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => TrackDetailScreen(track: t),
-                      ),
-                    ),
+                    onPlay: () {
+                      if (!unlocked) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '${realm.name} is locked. Clear $previousName first.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => TrackDetailScreen(track: t),
+                        ),
+                      );
+                    },
                   ),
-                )
-                .toList(),
+                ),
+            ],
           ),
-        const SizedBox(height: 16),
-        _StatsCard(progress: progress),
-      ],
+        ],
+      ),
     );
   }
 }
