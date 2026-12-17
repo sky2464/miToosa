@@ -51,8 +51,8 @@ class ContentProvider {
   factory ContentProvider() => _instance;
   ContentProvider._internal();
 
-  /// Number of puzzles per expanded session (tracks with >15 levels).
-  static const int puzzlesPerSession = 60;
+  /// BL-42: one free game = one five-puzzle session (shortened only at track end).
+  static const int puzzlesPerSession = 5;
 
   List<TrackDefinition> tracks = [];
   final PuzzleGenerator _generator = PuzzleGenerator();
@@ -113,14 +113,12 @@ class ContentProvider {
     );
 
     final successMessages = [
-      'IQ +1! 🧠',
-      'Synapse Connected! ⚡',
-      'Memory Boost! 💪',
-      'Dopamine Hit! 🎯',
-      'Neuron Chain Formed! 🔗',
-      'Genius Pattern! ✨',
-      'Big Brain Move! 🧬',
-      'Neural Pathway Built! 🛤️',
+      'Nice one! ✨',
+      'Well played! 🎯',
+      'Correct! ✅',
+      'Sharp thinking! 💡',
+      'Great pattern spotting! 🔍',
+      'On a roll! 🔥',
     ];
     final messageIdx = Random.secure().nextInt(successMessages.length);
 

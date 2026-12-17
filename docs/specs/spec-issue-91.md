@@ -1,0 +1,21 @@
+# Spec: issue #91 — Local reminder notifications
+
+> Source: https://github.com/sky2464/mitoosa/issues/91 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+
+
+
+**Problem.** No way to bring players back for the daily reward or to protect a streak, and no server for push.
+
+**Approach.** Add `flutter_local_notifications` and a small `NotificationService` in `lib/core/`. Off by default. Two opt-in kinds: daily reward ready, streak at risk (scheduled for a chosen evening time, cancelled when the player plays that day). Toggle in `settings_screen.dart`. iOS permission is requested only when the player turns it on, with explanatory copy first. The choice is recorded in the consent flow (`analytics_consent_service.dart` and `privacy_preferences_repository.dart`); update the privacy copy (`privacy_disclosure_copy.dart`, `docs/PRIVACY-POLICY.md`, App Privacy answers).
+
+**Files.** `pubspec.yaml`, new service, `lib/features/settings/settings_screen.dart`, `lib/core/engine/streak_engine.dart` and `daily_reward_engine.dart` (read), iOS and Android manifests, privacy docs.
+
+**Acceptance criteria.**
+- Fresh install sends no notification and requests no permission.
+- Enabling schedules reminders; playing that day cancels the same day's streak reminder.
+- Denied permission leaves the toggle off with a path to system settings.
+- Notification text contains no pressure language that conflicts with the wedge copy.
+
+**Open questions.** Default reminder time and quiet hours. Android 13+ and exact-alarm permission choice (inexact is enough). Needs BL-32 consent work first.
+
+**Size.** M.

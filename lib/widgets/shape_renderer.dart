@@ -7,14 +7,44 @@ class ShapeRenderer extends StatelessWidget {
   final ShapeItem item;
   final double size;
 
-  const ShapeRenderer({super.key, required this.item, required this.size});
+  /// When true, a two-letter color code is drawn on the shape so the color
+  /// is distinguishable without color vision (BL-47).
+  final bool showColorCode;
+
+  const ShapeRenderer({
+    super.key,
+    required this.item,
+    required this.size,
+    this.showColorCode = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(painter: _ShapePainter(item: item)),
+    final bg = item.color.value;
+    final fg = bg.computeLuminance() > 0.4 ? Colors.black : Colors.white;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _ShapePainter(item: item),
+          child: showColorCode
+              ? Center(
+                  child: Text(
+                    item.color.code,
+                    key: const ValueKey('shape-color-code'),
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      fontSize: (size * 0.34).clamp(9.0, 20.0),
+                      fontWeight: FontWeight.w800,
+                      height: 1.0,
+                      color: item.fill == ShapeFill.outlined ? bg : fg,
+                    ),
+                  ),
+                )
+              : null,
+        ),
+      ),
     );
   }
 }

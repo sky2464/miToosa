@@ -1,8 +1,9 @@
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
 import '../core/engine/achievement_engine.dart';
 import '../core/engine/progression_engine.dart';
 import '../core/engine/streak_engine.dart';
+
+export 'currency_tier.dart';
+export 'player_progress_integrity.dart';
 
 export 'player_progress_adapter.dart';
 
@@ -220,56 +221,6 @@ class PlayerProgress {
   int get nextMilestoneReward {
     final nm = nextMilestone;
     return nm != null ? StreakEngine.computeMilestoneReward(nm) : 0;
-  }
-
-  static String _sortedMapPayload(Map<String, int> m) {
-    final keys = m.keys.toList()..sort();
-    return keys.map((k) => '$k:${m[k]}').join(',');
-  }
-
-  static String _sortedStringMapPayload(Map<String, String> m) {
-    final keys = m.keys.toList()..sort();
-    return keys.map((k) => '$k:${m[k]}').join(',');
-  }
-
-  String calculateHash(String secretKey) {
-    final parts = <String>[
-      playerId,
-      '$totalXP',
-      '$coins',
-      '$streakCount',
-      '$bestStreak',
-      _sortedMapPayload(levelStars),
-      '$hearts',
-      '$diamonds',
-      adaptiveHistory.join(','),
-      '${difficultyMode.index}',
-      seenTutorialWorlds.join(','),
-      '$streakFreezeCount',
-      '$dailyRewardDay',
-      streakMilestones.join(','),
-      unlockedAchievements.join(','),
-      _sortedMapPayload(achievementProgress),
-      lastDailyRewardClaim?.toUtc().toIso8601String() ?? '',
-      playHistory.map((d) => d.toUtc().toIso8601String()).join(','),
-      '$dailyXP',
-      dailyXPDate?.toUtc().toIso8601String() ?? '',
-      _sortedMapPayload(levelXP),
-      _sortedMapPayload(levelBestTime),
-      _sortedStringMapPayload(levelBestDifficulty),
-    ];
-    final payload = parts.join('|');
-
-    final key = utf8.encode(secretKey);
-    final bytes = utf8.encode(payload);
-    final hmacSha256 = Hmac(sha256, key);
-    final digest = hmacSha256.convert(bytes);
-    return digest.toString();
-  }
-
-  bool isValid(String secretKey) {
-    if (integrityHash == null) return true; // Migrating or new
-    return integrityHash == calculateHash(secretKey);
   }
 
   // ─── Engagement-loop mutation helpers ─────────────────────────────────────
@@ -507,28 +458,5 @@ class PlayerProgress {
     assert(day >= 1 && day <= 7, 'claimDailyReward: day must be 1–7');
     dailyRewardDay = day;
     lastDailyRewardClaim = now;
-  }
-}
-
-/// Tiered currency progression: Silver → Gold → Diamond.
-///
-/// Tiers are purely cosmetic status indicators based on lifetime coin earnings.
-enum CurrencyTier {
-  silver('Silver', 0),
-  gold('Gold', 1000),
-  diamond('Diamond', 5000);
-
-  const CurrencyTier(this.displayName, this.minCoins);
-
-  final String displayName;
-  final int minCoins;
-
-  /// Returns the highest tier that [totalCoins] qualifies for.
-  static CurrencyTier tierForCoins(int totalCoins) {
-    if (totalCoins >= CurrencyTier.diamond.minCoins) {
-      return CurrencyTier.diamond;
-    }
-    if (totalCoins >= CurrencyTier.gold.minCoins) return CurrencyTier.gold;
-    return CurrencyTier.silver;
   }
 }

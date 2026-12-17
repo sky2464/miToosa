@@ -3,9 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// BL-38 AC-001 (T-001): modularized targets stay at or below 500 lines.
-///
-/// Deferred (still above budget; documented in PR): `gameplay_screen.dart`,
-/// `player_progress.dart` (Hive adapter extracted; model trim follow-up).
 void main() {
   const maxLines = 500;
 
@@ -17,7 +14,15 @@ void main() {
     'lib/core/engine/generators/puzzle_generator_math_rules.dart',
     'lib/core/engine/generators/puzzle_generator_science_rules.dart',
     'lib/core/engine/generators/puzzle_generator_grid_rules.dart',
+    'lib/data/player_progress.dart',
     'lib/data/player_progress_adapter.dart',
+    'lib/data/player_progress_integrity.dart',
+    'lib/features/gameplay/gameplay_screen.dart',
+    'lib/features/gameplay/gameplay_screen_header.dart',
+    'lib/features/gameplay/gameplay_screen_options.dart',
+    'lib/features/gameplay/gameplay_screen_footer.dart',
+    'lib/features/gameplay/gameplay_screen_timers.dart',
+    'lib/features/gameplay/gameplay_screen_session.dart',
     'lib/features/navigation/track_detail_screen.dart',
     'lib/features/navigation/track_detail_launch.dart',
     'lib/features/navigation/widgets/track_detail_sheets.dart',
