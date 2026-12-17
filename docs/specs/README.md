@@ -1,0 +1,38 @@
+# Issue specs (drafts)
+
+Drafted 2026-12-17 from open issues. See cross-cutting rules in the overview below.
+
+## Recommended order
+
+Everything except #46 and #93 is post-launch per `docs/Master-Plan.md` (extra modes wait for retention evidence). Suggested sequence:
+
+1. **Now (launch support):** #46 TestFlight QA, then #93 developer mode (speeds up #46 and journey tests).
+2. **First post-launch wave (low risk, no backend, no money):** #82 practice mode, #94 fun mode, #80 daily challenge, #86 adaptive difficulty (BL-44).
+3. **Second wave (engagement loops):** #81 endless and sprint, #83 missions, #91 reminders, #92 themed worlds, #85 new puzzle rules (a few at a time).
+4. **Needs a platform decision first:** #87 platform leaderboards, #88 leagues, then monetization items #84, #90, #89 (all blocked on BL-05).
+
+Cross-cutting rules that apply to every spec below:
+- Basic play is never gated behind payment (`PRODUCT-WEDGE.md`, economy rule 6).
+- Rewards go through the atomic result commit (BL-41), never from UI code.
+- Any new `PlayerProgress` field means a Hive adapter version bump and a migration test (`player_progress_adapter.dart`, `player_progress_integrity.dart`).
+- Files stay inside the 500-line budget (BL-38); new logic goes in new files.
+- New user-visible features need an analytics event (BL-43) and, if they collect or notify, a consent update (BL-32).
+
+## Index
+
+- [#94 Fun mode without a timer](spec-issue-94.md)
+- [#93 Developer mode that unlocks every level for QA](spec-issue-93.md)
+- [#92 Hand-authored themed worlds with linear unlock](spec-issue-92.md)
+- [#91 Local reminder notifications](spec-issue-91.md)
+- [#90 Cosmetics and store catalogue](spec-issue-90.md)
+- [#89 Season pass with free and premium tracks](spec-issue-89.md)
+- [#88 Weekly leagues with promotion tiers](spec-issue-88.md)
+- [#87 Game Center and Google Play Games leaderboards](spec-issue-87.md)
+- [#86 Per-rule adaptive difficulty using answer time](spec-issue-86.md)
+- [#85 New puzzle types (rotation, rule discovery, analogy, trajectory, wave, pendulum)](spec-issue-85.md)
+- [#84 Power-ups (shape hint, 50/50, time freeze, second chance)](spec-issue-84.md)
+- [#83 Daily and weekly missions](spec-issue-83.md)
+- [#82 Practice mode for one puzzle rule](spec-issue-82.md)
+- [#81 Endless and timed sprint modes](spec-issue-81.md)
+- [#80 Daily challenge](spec-issue-80.md)
+- [#46 BL-25: Physical iPhone TestFlight QA pass](spec-issue-46.md)
