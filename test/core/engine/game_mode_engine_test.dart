@@ -9,6 +9,7 @@ String _wrongId(GameModeSession s) => s.currentPuzzle.options
     .id;
 
 void main() {
+  powerUpTests();
   final day = DateTime(2026, 12, 17);
 
   group('daily', () {
@@ -132,5 +133,66 @@ void main() {
     s.submit(s.currentPuzzle.correctOptionId);
     s.submit(s.currentPuzzle.correctOptionId);
     expect(s.score, 20);
+  });
+}
+
+void powerUpTests() {
+  group('power-ups and adaptive difficulty', () {
+    test('50/50 removes half the wrong options and keeps the answer', () {
+      final s = GameModeSession(mode: GameMode.endless, random: Random(11));
+      final before = s.currentPuzzle.options.length;
+      expect(s.use(PowerUp.fiftyFifty), isTrue);
+      final after = s.currentPuzzle.options;
+      expect(after.length, lessThan(before));
+      expect(after.any((o) => o.id == s.currentPuzzle.correctOptionId), isTrue);
+      expect(s.use(PowerUp.fiftyFifty), isFalse);
+    });
+
+    test('second chance forgives one wrong answer on the same puzzle', () {
+      final s = GameModeSession(mode: GameMode.endless, random: Random(12));
+      final puzzle = s.currentPuzzle;
+      s.use(PowerUp.secondChance);
+      s.submit(_wrongId(s));
+      expect(s.livesRemaining, 3);
+      expect(s.answeredCount, 0);
+      expect(s.currentPuzzle.id, puzzle.id);
+      s.submit(_wrongId(s));
+      expect(s.livesRemaining, 2);
+    });
+
+    test('time freeze pauses the sprint clock for five seconds', () {
+      final s = GameModeSession(mode: GameMode.sprint, random: Random(13));
+      expect(s.use(PowerUp.timeFreeze), isTrue);
+      s.tick(const Duration(seconds: 5));
+      expect(s.timeRemaining, GameModeSession.sprintDuration);
+      s.tick(const Duration(seconds: 1));
+      expect(s.timeRemaining, const Duration(seconds: 59));
+    });
+
+    test('time freeze is unavailable without a timer', () {
+      final s = GameModeSession(mode: GameMode.endless, random: Random(14));
+      expect(s.canUse(PowerUp.timeFreeze), isFalse);
+    });
+
+    test('adaptive steps down on poor accuracy and up on perfect runs', () {
+      final a = AdaptiveDifficulty();
+      for (var i = 0; i < 5; i++) {
+        a.record(firstTryCorrect: i < 2);
+      }
+      expect(a.offset, -1);
+      for (var i = 0; i < 5; i++) {
+        a.record(firstTryCorrect: true);
+      }
+      expect(a.offset, 0);
+    });
+
+    test('best streak and no-power-up counts are tracked', () {
+      final s = GameModeSession(mode: GameMode.endless, random: Random(15));
+      s.submit(s.currentPuzzle.correctOptionId);
+      s.use(PowerUp.fiftyFifty);
+      s.submit(s.currentPuzzle.correctOptionId);
+      expect(s.bestStreak, 2);
+      expect(s.correctWithoutPowerUps, 1);
+    });
   });
 }

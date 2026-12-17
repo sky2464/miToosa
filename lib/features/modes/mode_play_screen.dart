@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/engine/game_mode_engine.dart';
 import '../../core/models/puzzle.dart';
+import '../../core/engine/mission_engine.dart';
+import '../../data/mission_store.dart';
 import '../../data/mode_scores.dart';
 import '../../theme/design_tokens.dart';
 import '../../widgets/primary_button.dart';
@@ -26,6 +28,7 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
   bool? _lastCorrect;
   bool _newBest = false;
   bool _saved = false;
+  bool _ended = false;
 
   @override
   void initState() {
@@ -41,6 +44,7 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
     _lastCorrect = null;
     _newBest = false;
     _saved = false;
+    _ended = false;
     _timer?.cancel();
     if (widget.mode == GameMode.sprint) {
       _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
@@ -57,6 +61,18 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
     _saved = true;
     final scores = await ModeScores.load();
     final best = await scores.record(widget.mode, _session.score);
+    final sess = _session;
+    await (await MissionStore.load()).recordRun(
+      RunSummary(
+        correct: sess.correctCount,
+        bestStreak: sess.bestStreak,
+        correctWithoutPowerUps: sess.correctWithoutPowerUps,
+        perfect:
+            widget.mode == GameMode.daily &&
+            sess.answeredCount >= GameModeSession.dailyPuzzleCount &&
+            sess.correctCount == sess.answeredCount,
+      ),
+    );
     if (mounted) setState(() => _newBest = best);
   }
 
@@ -92,12 +108,20 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
   Widget build(BuildContext context) {
     final s = _session;
     final theme = Theme.of(context);
-    if (s.isOver) return _results(context);
+    if (s.isOver || _ended) return _results(context);
     final p = s.currentPuzzle;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.mode.title),
         actions: [
+          if (widget.mode != GameMode.daily)
+            TextButton(
+              onPressed: () {
+                setState(() => _ended = true);
+                _finish();
+              },
+              child: const Text('Finish'),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
@@ -149,6 +173,8 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
                     ),
                   ),
                 ),
+              _powerUpBar(),
+              const SizedBox(height: 12),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 12,
@@ -185,6 +211,21 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
       ),
     );
   }
+
+  Widget _powerUpBar() => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 8,
+    children: [
+      for (final p in PowerUp.values)
+        if (p != PowerUp.timeFreeze || _session.timeRemaining != null)
+          ActionChip(
+            label: Text('${p.title} ×${_session.powerUps[p]}'),
+            onPressed: _session.canUse(p)
+                ? () => setState(() => _session.use(p))
+                : null,
+          ),
+    ],
+  );
 
   Widget _statusRow(BuildContext context) {
     final s = _session;

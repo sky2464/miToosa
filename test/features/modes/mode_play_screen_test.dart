@@ -40,6 +40,27 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
   });
 
+  testWidgets('50/50 chip removes options and is then disabled', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ModePlayScreen(
+          mode: GameMode.practice,
+          practiceRule: PuzzleRule.mathAddSub,
+        ),
+      ),
+    );
+    final before = tester.widgetList(find.byType(OutlinedButton)).length;
+    await tester.tap(find.textContaining('50/50'));
+    await tester.pump();
+    expect(
+      tester.widgetList(find.byType(OutlinedButton)).length,
+      lessThan(before),
+    );
+    expect(find.text('50/50 ×0'), findsOneWidget);
+  });
+
   test('ModeScores keeps the best score and daily completion', () async {
     final scores = await ModeScores.load();
     expect(await scores.record(GameMode.endless, 50), isTrue);
