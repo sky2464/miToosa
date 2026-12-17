@@ -64,6 +64,11 @@ class _TracksBodyState extends State<_TracksBody> {
   List<Widget> _realmSections(BuildContext context, PlayerProgress progress) {
     final catalog = ContentProvider().realms;
     final byId = {for (final t in widget.tracks) t.id: t};
+    final inRealm = {for (final r in catalog.realms) ...r.trackIds};
+    final extra = [
+      for (final t in widget.tracks)
+        if (!inRealm.contains(t.id)) t,
+    ];
     return [
       for (final realm in catalog.realms)
         _RealmSection(
@@ -79,6 +84,21 @@ class _TracksBodyState extends State<_TracksBody> {
             final i = catalog.realms.indexOf(realm);
             return i > 0 ? catalog.realms[i - 1].name : '';
           }(),
+        ),
+      if (extra.isNotEmpty)
+        _RealmSection(
+          realm: const Realm(
+            id: 'other',
+            name: 'More tracks',
+            subtitle: '',
+            icon: '✨',
+            trackIds: [],
+          ),
+          tracks: extra,
+          progress: progress,
+          unlocked: true,
+          clearFraction: 0,
+          previousName: '',
         ),
     ];
   }
@@ -162,18 +182,38 @@ class _TracksBodyState extends State<_TracksBody> {
         Semantics(
           button: true,
           label: 'Game modes: daily challenge, endless, sprint and practice',
-          child: ListTile(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AethericPulseDark.radiusCard),
-            ),
-            tileColor: AethericPulseDark.glassFill,
-            leading: const Icon(Icons.bolt),
-            title: const Text('Game modes'),
-            subtitle: const Text('Daily challenge, endless, sprint, practice'),
-            trailing: const Icon(Icons.chevron_right),
+          child: GestureDetector(
             onTap: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const ModeSelectScreen())),
+            child: GlassCard(
+              borderRadius: AethericPulseDark.radiusCard,
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  const Icon(Icons.bolt, color: AethericPulseDark.brandBlue),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Game modes',
+                            style: AethericPulseDark.headlineMd(),
+                          ),
+                          Text(
+                            'Daily, endless, sprint, practice',
+                            style: AethericPulseDark.label(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 16),
