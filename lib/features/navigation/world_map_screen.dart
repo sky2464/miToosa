@@ -13,6 +13,7 @@ import '../../widgets/primary_button.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/stat_pill.dart';
 import '../../widgets/track_tile.dart';
+import '../modes/mode_select_screen.dart';
 import 'track_detail_screen.dart';
 
 // ─── Tracks screen — Aetheric Pulse "Daily Training" dashboard ────────────────
@@ -155,6 +156,24 @@ class _TracksBodyState extends State<_TracksBody> {
                 tint: StatPillTint.blue,
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Semantics(
+          button: true,
+          label: 'Game modes: daily challenge, endless, sprint and practice',
+          child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AethericPulseDark.radiusCard),
+            ),
+            tileColor: AethericPulseDark.glassFill,
+            leading: const Icon(Icons.bolt),
+            title: const Text('Game modes'),
+            subtitle: const Text('Daily challenge, endless, sprint, practice'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const ModeSelectScreen())),
           ),
         ),
         const SizedBox(height: 16),
