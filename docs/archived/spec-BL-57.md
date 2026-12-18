@@ -80,16 +80,16 @@ Files to create:
 
 - [x] **1.** Shipped baseline: seven rules as tracks 24–30, 7 realms with linear unlock, realm-complete dialog, debug-only unlock toggle
 - [ ] **2.** Puzzle rule quality
-  - [ ] 2.1 Independent solvability validator and 1,000-seed test per rule — _Requirements: AC-001_
-  - [ ] 2.2 Non-color cues and reduced-motion for animated rules — _Requirements: AC-002_
+  - [x] 2.1 Independent solvability validator and 1,000-seed test per rule — _Requirements: AC-001_
+  - [x] 2.2 Non-color cues and reduced-motion for animated rules — _Requirements: AC-002_
   - [ ] 2.3 BL-53 content review of new levels `[manual]` — _Requirements: AC-003_
 - [ ] **3.** Realms
-  - [ ] 3.1 Validate `realms.json` in `catalog_validator.dart` — _Requirements: AC-004_
-  - [ ] 3.2 Test that existing progress is never locked — _Requirements: AC-005_
+  - [x] 3.1 Validate `realms.json` in `catalog_validator.dart` — _Requirements: AC-004_
+  - [x] 3.2 Test that existing progress is never locked — _Requirements: AC-005_
   - [ ] 3.3 Decide on authoring 8 × 15 levels or keeping the current structure `[manual]` — _Requirements: AC-003_
 - [ ] **4.** Developer unlock
-  - [ ] 4.1 Release-build test that the flag is ignored — _Requirements: AC-006_
-  - [ ] 4.2 Do not persist the flag or count dev rewards — _Requirements: AC-007_
+  - [x] 4.1 Release-build test that the flag is ignored (`DevFlags.resolve`) — _Requirements: AC-006_
+  - [x] 4.2 Do not persist the flag or count dev rewards — _Requirements: AC-007_
 
 ### 3.2 Wave Plan
 

@@ -1,24 +1,24 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Developer-only switches (#93). Ignored in release builds.
+/// Developer-only switches (#93). Ignored in release builds and never saved:
+/// the flag lives in memory for one app run, so a dev unlock cannot leak into
+/// a later session or a real player's progress (BL-57 AC-006, AC-007).
 class DevFlags {
   DevFlags._();
 
-  static const _unlockKey = 'dev_unlock_all';
   static bool _unlockAll = false;
 
-  static bool get unlockAll => kDebugMode && _unlockAll;
+  /// Pure rule: the flag only counts outside release builds.
+  static bool resolve({required bool releaseMode, required bool flag}) =>
+      !releaseMode && flag;
 
-  static Future<void> load() async {
-    if (!kDebugMode) return;
-    final prefs = await SharedPreferences.getInstance();
-    _unlockAll = prefs.getBool(_unlockKey) ?? false;
-  }
+  static bool get unlockAll =>
+      resolve(releaseMode: kReleaseMode, flag: _unlockAll);
+
+  /// Kept so `main` need not change; there is nothing to load.
+  static Future<void> load() async {}
 
   static Future<void> setUnlockAll(bool value) async {
     _unlockAll = value;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_unlockKey, value);
   }
 }

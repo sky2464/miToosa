@@ -1,4 +1,5 @@
 import 'package:mitoosa/core/content_provider.dart';
+import 'package:mitoosa/core/content/realm_catalog.dart';
 
 /// Approved catalog categories for shipped puzzle tracks.
 class TrackCategory {
@@ -94,6 +95,35 @@ class CatalogValidator {
     if (errors.isNotEmpty) {
       throw CatalogValidationException(errors);
     }
+  }
+
+  /// Validates realms.json against the shipped track ids (BL-57 AC-004).
+  ///
+  /// Fails when a track is missing, listed twice or unknown, when a realm
+  /// has no tracks (so the realms after it could never be reached by
+  /// clearing) or when realm ids repeat.
+  static void validateRealms(List<Realm> realms, Iterable<String> allTrackIds) {
+    final errors = <String>[];
+    final realmIds = <String>{};
+    final seen = <String>{};
+    final known = allTrackIds.toSet();
+    for (final r in realms) {
+      if (r.id.isEmpty || !realmIds.add(r.id)) {
+        errors.add('realm id "${r.id}" is empty or duplicated');
+      }
+      if (r.name.trim().isEmpty) errors.add('realm ${r.id}: missing name');
+      if (r.trackIds.isEmpty) {
+        errors.add('realm ${r.id}: has no tracks, later realms unreachable');
+      }
+      for (final t in r.trackIds) {
+        if (!known.contains(t)) errors.add('realm ${r.id}: unknown track $t');
+        if (!seen.add(t)) errors.add('track $t is in more than one realm');
+      }
+    }
+    for (final t in known) {
+      if (!seen.contains(t)) errors.add('track $t is not in any realm');
+    }
+    if (errors.isNotEmpty) throw CatalogValidationException(errors);
   }
 
   static bool _isAllowedIconAssetPath(String path) {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/dev_flags.dart';
 import '../../core/models/gameplay_level.dart';
 import '../../core/engine/gameplay_engine.dart';
 import '../../core/engine/progression_engine.dart';
@@ -299,6 +300,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen>
   }
 
   Future<void> _saveProgress() async {
+    // Dev unlock must never turn into real progress or rewards (BL-57 AC-007).
+    if (DevFlags.unlockAll) return;
     final playerId = ref.playerId;
     if (playerId == null) return;
     final levelId = '${widget.track.id}_${widget.levelIndex}';
