@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/content_provider.dart';
+import '../../data/coin_wallet.dart';
+import '../../data/dev_flags.dart';
+import '../../data/coin_wallet.dart';
+import '../../data/dev_flags.dart';
 import '../../data/player_progress.dart';
 import '../../data/player_progress_provider.dart';
 import '../../theme/design_system.dart';
@@ -13,6 +17,10 @@ import '../../widgets/primary_button.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/stat_pill.dart';
 import '../../widgets/track_tile.dart';
+import '../../core/engine/streak_engine.dart';
+import '../../data/realm_celebrations.dart';
+import '../../widgets/pulse_glow.dart';
+import '../../widgets/realm_complete_dialog.dart';
 import '../modes/mode_select_screen.dart';
 import 'track_detail_screen.dart';
 
@@ -54,6 +62,29 @@ class _TracksBody extends StatefulWidget {
 class _TracksBodyState extends State<_TracksBody> {
   String _filter = 'all';
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _celebrateRealms());
+  }
+
+  Future<void> _celebrateRealms() async {
+    final catalog = ContentProvider().realms;
+    if (catalog.realms.isEmpty) return;
+    final store = await RealmCelebrations.load();
+    final pending = await store.pending(catalog, widget.progress.levelStars);
+    for (final realm in pending) {
+      if (!mounted) return;
+      final i = catalog.realms.indexOf(realm);
+      await showRealmCompleteDialog(
+        context,
+        realm: realm,
+        next: i + 1 < catalog.realms.length ? catalog.realms[i + 1] : null,
+      );
+      await store.markCelebrated(realm);
+    }
+  }
+
   List<TrackDefinition> get _filtered {
     if (_filter == 'all') return widget.tracks;
     return widget.tracks
@@ -78,7 +109,9 @@ class _TracksBodyState extends State<_TracksBody> {
               if (byId[id] != null) byId[id]!,
           ],
           progress: progress,
-          unlocked: catalog.isUnlocked(realm, progress.levelStars),
+          unlocked:
+              DevFlags.unlockAll ||
+              catalog.isUnlocked(realm, progress.levelStars),
           clearFraction: catalog.clearProgress(realm, progress.levelStars),
           previousName: () {
             final i = catalog.realms.indexOf(realm);
@@ -144,10 +177,15 @@ class _TracksBodyState extends State<_TracksBody> {
               Semantics(
                 label:
                     'Daily streak: ${progress.streakCount} ${progress.streakCount == 1 ? 'day' : 'days'}. Earn a milestone reward every 3, 7, 14, 30, 60, 90, 180, and 365 days.',
-                child: StatPill(
-                  icon: const Icon(Icons.local_fire_department),
-                  label: '${progress.streakCount} day streak',
-                  tint: StatPillTint.orange,
+                child: PulseGlow(
+                  active: StreakEngine.milestones.contains(
+                    progress.streakCount,
+                  ),
+                  child: StatPill(
+                    icon: const Icon(Icons.local_fire_department),
+                    label: '${progress.streakCount} day streak',
+                    tint: StatPillTint.orange,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -183,9 +221,23 @@ class _TracksBodyState extends State<_TracksBody> {
           button: true,
           label: 'Game modes: daily challenge, endless, sprint and practice',
           child: GestureDetector(
-            onTap: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const ModeSelectScreen())),
+            onTap: () {
+              // Coins live in saved progress; refresh the screen on change.
+              final container = ProviderScope.containerOf(
+                context,
+                listen: false,
+              );
+              final wallet = ProgressCoinWallet(
+                container.read(persistenceProvider),
+                widget.progress.playerId,
+                onChanged: () => container.invalidate(playerProgressProvider),
+              );
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ModeSelectScreen(wallet: wallet),
+                ),
+              );
+            },
             child: GlassCard(
               borderRadius: AethericPulseDark.radiusCard,
               padding: const EdgeInsets.all(14),
@@ -500,11 +552,27 @@ class _DailySparkHero extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               // PrimaryButton CTA
-              PrimaryButton(
-                fullWidth: true,
-                glow: false,
-                onPressed: onStart,
-                child: const Text('Start session'),
+              // Capped so it stays a button, not a banner, on wide screens.
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 360),
+                  child: PrimaryButton(
+                    fullWidth: true,
+                    onPressed: onStart,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.play_arrow_rounded),
+                        SizedBox(width: 8),
+                        Text('Start session', style: TextStyle(fontSize: 16)),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
