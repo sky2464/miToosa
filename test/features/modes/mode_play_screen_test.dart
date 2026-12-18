@@ -7,6 +7,7 @@ import 'package:mitoosa/features/modes/mode_play_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  wideLayoutTests();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('practice screen shows prompt, options and counts answers', (
@@ -71,5 +72,30 @@ void main() {
     await scores.record(GameMode.daily, 20, now: day);
     expect(scores.dailyDone(now: day), isTrue);
     expect(scores.dailyDone(now: DateTime(2026, 12, 18)), isFalse);
+  });
+}
+
+void wideLayoutTests() {
+  testWidgets('wide screens keep answers close to the question', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ModePlayScreen(
+          mode: GameMode.practice,
+          practiceRule: PuzzleRule.mathAddSub,
+        ),
+      ),
+    );
+    final question = tester.getBottomLeft(find.textContaining('What is'));
+    final answer = tester.getTopLeft(find.byType(OutlinedButton).first);
+    expect(answer.dy - question.dy, lessThan(200));
+    expect(tester.takeException(), isNull);
   });
 }

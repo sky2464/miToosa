@@ -138,75 +138,83 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _statusRow(context),
-              const SizedBox(height: 16),
-              Text(
-                p.prompt,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              if (p.targetItems.isNotEmpty)
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    for (final i in p.targetItems)
-                      ShapeRenderer(item: i, size: 44),
-                  ],
-                ),
-              const Spacer(),
-              if (_lastCorrect != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    _lastCorrect! ? 'Correct!' : 'Not quite',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: _lastCorrect! ? AP.emerald : AP.pink,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              _powerUpBar(),
-              const SizedBox(height: 12),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
+        // Keeps question and answers together on wide screens, and scrolls
+        // instead of overflowing on short ones.
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var i = 0; i < p.options.length; i++)
-                    Semantics(
-                      button: true,
-                      label:
-                          p.options[i].label ??
-                          'Option ${i + 1}: ${p.options[i].items.map((e) => e.description).join(', ')}',
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 120,
-                          minHeight: 64,
-                        ),
-                        child: OutlinedButton(
-                          onPressed: () => _answer(p.options[i]),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: ExcludeSemantics(
-                              child: _optionContent(p.options[i]),
-                            ),
-                          ),
+                  _statusRow(context),
+                  const SizedBox(height: 16),
+                  Text(
+                    p.prompt,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  if (p.targetItems.isNotEmpty)
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (final i in p.targetItems)
+                          ShapeRenderer(item: i, size: 44),
+                      ],
+                    ),
+                  const SizedBox(height: 32),
+                  if (_lastCorrect != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        _lastCorrect! ? 'Correct!' : 'Not quite',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: _lastCorrect! ? AP.emerald : AP.pink,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
+                  _powerUpBar(),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      for (var i = 0; i < p.options.length; i++)
+                        Semantics(
+                          button: true,
+                          label:
+                              p.options[i].label ??
+                              'Option ${i + 1}: ${p.options[i].items.map((e) => e.description).join(', ')}',
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: 120,
+                              minHeight: 64,
+                            ),
+                            child: OutlinedButton(
+                              onPressed: () => _answer(p.options[i]),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: ExcludeSemantics(
+                                  child: _optionContent(p.options[i]),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                 ],
               ),
-              const SizedBox(height: 12),
-            ],
+            ),
           ),
         ),
       ),
