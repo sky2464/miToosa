@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/engine/progression_engine.dart';
+import '../../core/reminder_service.dart';
+import 'reminder_row.dart';
 import '../../data/dev_flags.dart';
 import '../../data/player_progress.dart';
 import '../../data/player_progress_provider.dart';
@@ -305,6 +307,19 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
         ),
         const SizedBox(height: 16),
 
+        if (ReminderService.isSupported) ...[
+          const _SectionLabel('Reminders'),
+          const SizedBox(height: 8),
+          const GlassCard(
+            borderRadius: AethericPulseDark.radiusCard,
+            padding: EdgeInsets.symmetric(
+              vertical: 2,
+              horizontal: AethericPulseDark.spaceMd,
+            ),
+            child: ReminderRow(),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (kDebugMode) ...[
           const _SectionLabel('Developer'),
           const SizedBox(height: 8),
