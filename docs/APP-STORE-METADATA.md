@@ -48,6 +48,7 @@ Answer from the actual release build behavior, not future plans.
 
 - Declare Firebase + Google Analytics usage when `FIREBASE_ENABLED=true` is used for release.
 - Local Hive progress stays on device.
+- The optional daily reminder uses local notifications only: no push token, no server, no data collected. Nothing to declare for it in App Privacy.
 - Anonymous local player ID is not an account, email, phone number, or real name.
 - Do not declare leaderboard, ads, purchases, referrals, or server sync unless those features are actually enabled in the submitted build.
 - Keep [docs/PRIVACY-POLICY.md](PRIVACY-POLICY.md) aligned with the final public Privacy Policy URL.

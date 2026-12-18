@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/design_system.dart';
 import '../theme/design_tokens.dart';
 
-/// Gradient pill CTA — blue→purple background, inset white shine, press scale.
+/// Gradient pill CTA — blue→purple background, press scale.
 class PrimaryButton extends StatefulWidget {
   final Widget child;
   final VoidCallback? onPressed;
@@ -67,36 +67,12 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                           blurRadius: 22,
                           offset: const Offset(0, 8),
                         ),
-                        BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
                       ]
                     : null,
               ),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  Positioned.fill(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AP.radiusPill),
-                      child: IgnorePointer(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: const Alignment(0, 0.35),
-                              colors: [
-                                Colors.white.withValues(alpha: 0.10),
-                                Colors.transparent,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                   DefaultTextStyle(
                     style: const TextStyle(
                       fontFamily: 'Inter',

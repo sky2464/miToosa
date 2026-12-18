@@ -13,8 +13,14 @@ const String kPrivacyPolicyLinkLabel = 'Privacy policy';
 
 const String kPrivacyPolicyScreenTitle = 'Privacy Policy';
 
+const String kDailyReminderDisclosure =
+    'The daily reminder is optional and off by default. When you turn it on, '
+    'your device is asked for notification permission and shows one local '
+    'notification a day. Nothing is sent to us.';
+
 const String kPrivacyPolicySummary =
     'miToosa is local-first. Game progress stays on your device. '
     'When enabled, anonymous usage analytics and crash diagnostics may be sent '
     'to Firebase (Analytics and Crashlytics). We do not use ad targeting or collect your name, '
-    'email, or account credentials. You can turn analytics off anytime in Settings.';
+    'email, or account credentials. You can turn analytics off anytime in Settings. '
+    '$kDailyReminderDisclosure';

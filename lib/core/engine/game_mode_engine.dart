@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'adaptive_difficulty_engine.dart';
 import 'puzzle_generator.dart';
 import '../models/puzzle.dart';
 
@@ -21,6 +22,51 @@ extension GameModeInfo on GameMode {
     GameMode.sprint => '60 seconds. Build a combo for bonus points.',
     GameMode.practice => 'Drill one puzzle type. No lives, no timer.',
   };
+}
+
+/// Per-run helpers (iToosa power-ups, #84). Each run grants one of each;
+/// more can be bought with coins.
+enum PowerUp { fiftyFifty, secondChance, timeFreeze }
+
+extension PowerUpInfo on PowerUp {
+  int get cost => switch (this) {
+    PowerUp.fiftyFifty => 20,
+    PowerUp.secondChance => 25,
+    PowerUp.timeFreeze => 15,
+  };
+
+  String get title => switch (this) {
+    PowerUp.fiftyFifty => '50/50',
+    PowerUp.secondChance => 'Second chance',
+    PowerUp.timeFreeze => 'Time freeze',
+  };
+}
+
+/// Per-run adaptive difficulty (#86). Collects a window of attempts and asks
+/// [AdaptiveDifficultyEngine] how to move the difficulty offset.
+class AdaptiveDifficulty {
+  AdaptiveDifficulty({this.window = AdaptiveDifficultyEngine.minAttempts});
+
+  final int window;
+  final List<Attempt> _recent = [];
+  int offset = 0;
+
+  void record({
+    required bool firstTryCorrect,
+    Duration? answerTime,
+    Duration? timeLimit,
+  }) {
+    _recent.add(
+      Attempt(
+        firstTryCorrect: firstTryCorrect,
+        answerTime: answerTime,
+        timeLimit: timeLimit,
+      ),
+    );
+    if (_recent.length < window) return;
+    offset = (offset + AdaptiveDifficultyEngine.delta(_recent)).clamp(-3, 6);
+    _recent.clear();
+  }
 }
 
 /// Deterministic seed for a calendar day: same day, same daily puzzles.
@@ -61,6 +107,22 @@ class GameModeSession {
   final Random _random;
   late final PuzzleGenerator _generator;
 
+  final Map<PowerUp, int> powerUps = {
+    PowerUp.fiftyFifty: 1,
+    PowerUp.secondChance: 1,
+    PowerUp.timeFreeze: 1,
+  };
+  bool secondChanceArmed = false;
+  Duration freezeRemaining = Duration.zero;
+  int powerUpsUsed = 0;
+
+  /// Correct/incorrect per answered puzzle, in order (daily share text).
+  final List<bool> results = [];
+  int bestStreak = 0;
+  int correctWithoutPowerUps = 0;
+  bool _usedPowerUpThisPuzzle = false;
+  final AdaptiveDifficulty adaptive = AdaptiveDifficulty();
+
   int? livesRemaining;
   Duration? timeRemaining;
   int score = 0;
@@ -87,7 +149,7 @@ class GameModeSession {
     GameMode.daily => dailySteps[answeredCount.clamp(0, dailyPuzzleCount - 1)],
     GameMode.endless => correctCount ~/ 3,
     GameMode.sprint => 2 + correctCount ~/ 4,
-    GameMode.practice => correctCount ~/ 5,
+    GameMode.practice => max(0, correctCount ~/ 5 + adaptive.offset),
   };
 
   static DifficultyParameters difficultyForStep(int step) =>
@@ -107,14 +169,74 @@ class GameModeSession {
     difficulty: difficultyForStep(step),
   );
 
+  /// Adds one [p] after it has been paid for.
+  void grant(PowerUp p) => powerUps[p] = (powerUps[p] ?? 0) + 1;
+
+  /// Whether [p] can be used right now.
+  bool canUse(PowerUp p) {
+    if ((powerUps[p] ?? 0) <= 0 || isOver) return false;
+    return switch (p) {
+      PowerUp.fiftyFifty => _current.options.length > 2,
+      PowerUp.secondChance => !secondChanceArmed,
+      PowerUp.timeFreeze =>
+        timeRemaining != null && freezeRemaining == Duration.zero,
+    };
+  }
+
+  /// Spends [p]; returns false when it is unavailable.
+  bool use(PowerUp p) {
+    if (!canUse(p)) return false;
+    powerUps[p] = powerUps[p]! - 1;
+    powerUpsUsed++;
+    _usedPowerUpThisPuzzle = true;
+    switch (p) {
+      case PowerUp.fiftyFifty:
+        final wrong =
+            _current.options
+                .where((o) => o.id != _current.correctOptionId)
+                .toList()
+              ..shuffle(_random);
+        final drop = wrong.take(wrong.length ~/ 2).map((o) => o.id).toSet();
+        _current = Puzzle(
+          id: _current.id,
+          prompt: _current.prompt,
+          rule: _current.rule,
+          targetItems: _current.targetItems,
+          options: [
+            for (final o in _current.options)
+              if (!drop.contains(o.id)) o,
+          ],
+          correctOptionId: _current.correctOptionId,
+        );
+      case PowerUp.secondChance:
+        secondChanceArmed = true;
+      case PowerUp.timeFreeze:
+        freezeRemaining = const Duration(seconds: 5);
+    }
+    return true;
+  }
+
   /// Records the player's answer. Returns true when it was correct.
-  bool submit(String optionId) {
+  bool submit(String optionId, {Duration? answerTime, Duration? timeLimit}) {
     if (isOver) return false;
     final correct = _current.validateAnswer(optionId);
+    if (!correct && secondChanceArmed) {
+      // Second chance: retry the same puzzle with no penalty.
+      secondChanceArmed = false;
+      return false;
+    }
     answeredCount++;
+    results.add(correct);
+    adaptive.record(
+      firstTryCorrect: correct && !_usedPowerUpThisPuzzle,
+      answerTime: answerTime,
+      timeLimit: timeLimit,
+    );
     if (correct) {
       correctCount++;
+      if (!_usedPowerUpThisPuzzle) correctWithoutPowerUps++;
       streak++;
+      bestStreak = max(bestStreak, streak);
       score += (10 * combo).round();
       if (mode == GameMode.sprint) {
         combo = min(maxCombo, 1.0 + streak * 0.1);
@@ -124,6 +246,8 @@ class GameModeSession {
       combo = 1.0;
       if (livesRemaining != null) livesRemaining = livesRemaining! - 1;
     }
+    secondChanceArmed = false;
+    _usedPowerUpThisPuzzle = false;
     if (!isOver) _current = _next();
     return correct;
   }
@@ -132,6 +256,11 @@ class GameModeSession {
   void tick(Duration elapsed) {
     final t = timeRemaining;
     if (t == null) return;
+    if (freezeRemaining > Duration.zero) {
+      final rest = freezeRemaining - elapsed;
+      freezeRemaining = rest < Duration.zero ? Duration.zero : rest;
+      return;
+    }
     final left = t - elapsed;
     timeRemaining = left < Duration.zero ? Duration.zero : left;
   }

@@ -93,22 +93,22 @@ Key interfaces:
 
 - [x] **1.** Shipped baseline (#96–#98): daily, endless, sprint, practice, 3+1 missions, power-ups, practice adaptive difficulty
 - [ ] **2.** Daily challenge hardening
-  - [ ] 2.1 Reward-once guard and clock-change test — _Requirements: AC-001, AC-002_
-  - [ ] 2.2 Spoiler-free share string — _Requirements: AC-003_
+  - [x] 2.1 Reward-once guard and clock-change test — _Requirements: AC-001, AC-002_
+  - [x] 2.2 Spoiler-free share string (`daily_share_text.dart`; share button not yet wired) — _Requirements: AC-003_
 - [ ] **3.** Economy and missions
   - [ ] 3.1 Owner supplies daily reward cap and free-game cost per run `[manual]` — _Requirements: AC-004, AC-006_
-  - [ ] 3.2 Apply free-game cost to endless and sprint — _Requirements: AC-004_
-  - [ ] 3.3 Confirm practice writes nothing to progress (test) — _Requirements: AC-005_
+  - [x] 3.2 Apply free-game cost to endless and sprint — _Requirements: AC-004_
+  - [x] 3.3 Confirm practice writes nothing to progress (test) — _Requirements: AC-005_
   - [ ] 3.4 Mission progress from campaign levels, paid in the atomic commit — _Requirements: AC-006, AC-007_
 - [ ] **4.** Power-ups
   - [ ] 4.1 Shape hint power-up via `hint_button.dart` — _Requirements: AC-008_
   - [ ] 4.2 Decide power-ups in campaign levels against the hearts rule — _Requirements: AC-008_ `[manual]`
 - [ ] **5.** Adaptive difficulty
-  - [ ] 5.1 Extract `adaptive_difficulty_engine.dart` with constants — _Requirements: AC-009_
-  - [ ] 5.2 Persist 10–20 attempt window, adapter bump, migration test — _Requirements: AC-009_
+  - [x] 5.1 Extract `adaptive_difficulty_engine.dart` with constants — _Requirements: AC-009_
+  - [ ] 5.2 Persist 10–20 attempt window, adapter bump, migration test — _Requirements: AC-009_ (campaign already keeps a 20-entry `adaptiveHistory`; no adapter change needed, attempt-window type for answer time still open)
   - [ ] 5.3 Add answer-time input and apply to campaign (BL-44) — _Requirements: AC-009_
 - [ ] **6.** Analytics and no-timer decision
-  - [ ] 6.1 BL-43 events for modes and missions — _Requirements: AC-010_
+  - [x] 6.1 BL-43 events for modes and missions — _Requirements: AC-010_
   - [ ] 6.2 Decide whether practice replaces the fun/challenge setting `[manual]` — _Requirements: AC-011_
 
 ### 3.2 Wave Plan

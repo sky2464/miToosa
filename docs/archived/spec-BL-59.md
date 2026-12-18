@@ -74,15 +74,15 @@ Files to change:
 - [ ] **2.** TestFlight QA (BL-25)
   - [ ] 2.1 Confirm a TestFlight build exists `[manual]` — _Requirements: AC-001_
   - [ ] 2.2 Run the checklist and fill the evidence file `[manual]` — _Requirements: AC-001_
-  - [ ] 2.3 Close or defer the gate in release docs — _Requirements: AC-001_
+  - [x] 2.3 Close or defer the gate in release docs (deferred in `IPHONE-LAUNCH-READINESS.md`) — _Requirements: AC-001_
 - [ ] **3.** Reminder verification
   - [ ] 3.1 Notification arrives on iPhone and Android `[manual]` — _Requirements: AC-002_
-  - [ ] 3.2 Test that off schedules nothing and asks nothing — _Requirements: AC-003_
-  - [ ] 3.3 Update privacy docs and App Privacy answers — _Requirements: AC-004_
-  - [ ] 3.4 Investigate Xcode status 255 on `flutter build ios --simulator` — _Requirements: AC-002_
+  - [x] 3.2 Test that off schedules nothing and asks nothing — _Requirements: AC-003_
+  - [x] 3.3 Update privacy docs and App Privacy answers — _Requirements: AC-004_
+  - [ ] 3.4 Investigate Xcode status 255 (needs macOS and Xcode; not possible from the Linux build container) on `flutter build ios --simulator` — _Requirements: AC-002_
 - [ ] **4.** Button
-  - [ ] 4.1 Merge #100 into its current base and check every `PrimaryButton` screen — _Requirements: AC-005_
-  - [ ] 4.2 Tap-target and label tests — _Requirements: AC-005, AC-006_
+  - [x] 4.1 Merge #100 into its current base and check every `PrimaryButton` screen — _Requirements: AC-005_
+  - [x] 4.2 Tap-target and label tests — _Requirements: AC-005, AC-006_
 
 ### 3.2 Wave Plan
 

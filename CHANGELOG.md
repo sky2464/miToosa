@@ -15,7 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Five-puzzle sessions** — a session is five puzzles; the active session is persisted so a force-quit resumes without re-charging, and the session summary offers another game as a new charged session (BL-42, #74)
 - **Progress recovery** — when a save fails integrity checks, progress is quarantined and a non-dismissible dialog offers recover or start fresh (BL-40)
 
+- **Game-mode hardening** — missions pay once per id even if the clock moves back, endless and sprint cost one free game, spoiler-free daily share text, pure adaptive-difficulty engine, BL-43 mode and mission events (BL-56)
+- **Content checks** — independent solvability validator for the seven iToosa rules over 1,000 seeds, `realms.json` validator, dev unlock ignored in release and never saved or rewarded (BL-57)
+- **Launch checks** — reminder opt-in tests, privacy docs and in-app copy for local notifications, Start session button tests (BL-59)
+
 ### Fixed
+- **Start session overflow** — the button no longer overflows at 320pt with 2x text (BL-59)
 - **Tracks light mode** — theme-aware `GlassCard`, hero typography, and progress dots via `APTheme` (S2-05)
 - **Start session CTA** — removed harsh horizontal line on primary button; hero uses `glow: false` (S2-05)
 - **Missing Piece & Number Grid** — puzzles are solvable from visible clues; repeating-pattern generation for Missing Piece and valid positive row-sum answers for Number Grid (BL-39)
