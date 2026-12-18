@@ -2,10 +2,17 @@
 
 > **Story ID:** BL-58  
 > **Epic:** EP-03 Retention & Monetization Expansion  
-> **Status:** 🟦 Todo (spec draft, awaiting approval)  
+> **Status:** ⬜ Backlog (parked by owner 2026-12-18)  
 > **Estimate:** XL  
 > **Spec created:** 2026-12-18  
 > **Mode:** `/agtoosa-spec` combined draft; interview skipped, assumptions documented. Consolidates issues #87, #88, #89, #90. Per-issue detail: `docs/specs/spec-issue-N.md`.
+
+## Owner decisions (2026-12-18)
+
+- Season pass: **yes**, in scope.
+- Leagues: **yes**, in scope.
+- Both stay in the backlog for now; do not start until the owner schedules them.
+- Not yet decided: season length, price and grace period; whether league competitors may be simulated (if so, labelled per AC-006).
 
 ## 1. Requirements
 

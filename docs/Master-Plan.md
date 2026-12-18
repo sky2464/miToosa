@@ -128,7 +128,7 @@ Status key: ⬜ Backlog · 🟦 Todo · 🟨 In Progress · ✅ Done · 🚫 Blo
 | BL-55 | Chore: Playable-game readiness plan (umbrella; QR spinner, build health, launch gates) — [spec](archived/spec-BL-55.md) | Chore | XL | EP-01 | P0 | 🟦 Todo (spec draft, awaiting approval) |
 | BL-56 | Feature: Game modes completion (daily, endless, sprint, practice, missions, power-ups, adaptive difficulty) (#80 #81 #82 #83 #84 #86 #94) — [spec](archived/spec-BL-56.md) | Feature | L | EP-06 | P1 | 🟦 Todo (spec draft, awaiting approval) |
 | BL-57 | Chore: Content and tooling (new puzzle rules, realms, developer unlock) (#85 #92 #93) — [spec](archived/spec-BL-57.md) | Chore | L | EP-06 | P1 | 🟦 Todo (spec draft, awaiting approval) |
-| BL-58 | Feature: Retention and monetization expansion (season pass, store, leagues, platform leaderboards) (#87 #88 #89 #90) — [spec](archived/spec-BL-58.md) | Feature | XL | EP-03 | P2 | 🟦 Todo (spec draft, awaiting approval) |
+| BL-58 | Feature: Retention and monetization expansion (season pass, store, leagues, platform leaderboards) (#87 #88 #89 #90) — [spec](archived/spec-BL-58.md) | Feature | XL | EP-03 | P2 | ⬜ Backlog (season pass and leagues approved in scope; parked) |
 | BL-59 | Chore: Launch verification and polish (TestFlight QA, reminders, Start session button) (#46 #91 #100) — [spec](archived/spec-BL-59.md) | Chore | M | EP-01 | P1 | 🟦 Todo (spec draft, awaiting approval) |
 
 ## Epics
