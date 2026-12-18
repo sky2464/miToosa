@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/content_provider.dart';
 import '../../data/coin_wallet.dart';
-import '../../data/dev_flags.dart';
-import '../../data/coin_wallet.dart';
+import '../../data/free_game_gate.dart';
+import '../../data/telemetry_provider.dart';
 import '../../data/dev_flags.dart';
 import '../../data/player_progress.dart';
 import '../../data/player_progress_provider.dart';
@@ -234,7 +234,16 @@ class _TracksBodyState extends State<_TracksBody> {
               );
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => ModeSelectScreen(wallet: wallet),
+                  builder: (_) => ModeSelectScreen(
+                    wallet: wallet,
+                    gate: ProgressFreeGameGate(
+                      container.read(persistenceProvider),
+                      widget.progress.playerId,
+                      onChanged: () =>
+                          container.invalidate(playerProgressProvider),
+                    ),
+                    analytics: container.read(analyticsSinkProvider),
+                  ),
                 ),
               );
             },

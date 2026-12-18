@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/analytics/analytics_sink.dart';
 import '../../core/engine/game_mode_engine.dart';
+import '../../core/engine/mode_analytics.dart';
 import '../../core/models/puzzle.dart';
 import '../../data/coin_wallet.dart';
 import '../../data/cosmetics_store.dart';
@@ -22,7 +24,11 @@ class ModePlayScreen extends StatefulWidget {
     required this.mode,
     this.practiceRule,
     this.wallet,
+    this.analytics,
   });
+
+  /// Receives BL-43 events. Null disables reporting.
+  final AnalyticsSink? analytics;
 
   /// Enables mission payouts and buying power-ups. Null disables both.
   final CoinWallet? wallet;
@@ -61,6 +67,7 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
     _ended = false;
     _coinsEarned = 0;
     _timer?.cancel();
+    widget.analytics?.track(ModeAnalytics.modeStart(widget.mode));
     if (widget.mode == GameMode.sprint) {
       _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
         if (!mounted) return;
@@ -93,11 +100,27 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
             sess.correctCount == sess.answeredCount,
       ),
     );
+    // Each mission id pays once, even if the device clock moves back.
     var earned = 0;
-    for (final m in after) {
-      if (m.isComplete && !before.contains(m.id)) earned += m.coinReward;
+    if (widget.wallet != null) {
+      earned = await missions.claimPayouts(after);
+      if (earned > 0) await widget.wallet!.add(earned);
     }
-    if (earned > 0) await widget.wallet?.add(earned);
+    for (final m in after) {
+      if (m.isComplete && !before.contains(m.id)) {
+        widget.analytics?.track(
+          ModeAnalytics.missionComplete(missionId: m.id, coins: m.coinReward),
+        );
+      }
+    }
+    widget.analytics?.track(
+      ModeAnalytics.modeEnd(
+        widget.mode,
+        score: sess.score,
+        correct: sess.correctCount,
+        answered: sess.answeredCount,
+      ),
+    );
     if (widget.mode != GameMode.practice) {
       await (await SeasonStore.load()).addXp(sess.score);
     }

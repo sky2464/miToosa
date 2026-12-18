@@ -7,13 +7,21 @@ import '../../data/coin_wallet.dart';
 import '../../data/mission_store.dart';
 import '../../data/mode_scores.dart';
 import 'mode_play_screen.dart';
+import '../../core/analytics/analytics_sink.dart';
+import '../../data/free_game_gate.dart';
 import 'rewards_screen.dart';
 
 /// Lists the standalone play modes with personal bests.
 class ModeSelectScreen extends StatefulWidget {
-  const ModeSelectScreen({super.key, this.wallet});
+  const ModeSelectScreen({super.key, this.wallet, this.gate, this.analytics});
 
   final CoinWallet? wallet;
+
+  /// Charges one free game per endless or sprint run. Null means free play.
+  final FreeGameGate? gate;
+
+  /// Receives BL-43 mode and mission events. Null disables reporting.
+  final AnalyticsSink? analytics;
 
   @override
   State<ModeSelectScreen> createState() => _ModeSelectScreenState();
@@ -47,12 +55,25 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
       if (rule == null) return;
     }
     if (!mounted) return;
+    if ((mode == GameMode.endless || mode == GameMode.sprint) &&
+        widget.gate != null &&
+        !await widget.gate!.consume()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No free games left today. Practice is always free.'),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ModePlayScreen(
           mode: mode,
           practiceRule: rule,
           wallet: widget.wallet,
+          analytics: widget.analytics,
         ),
       ),
     );

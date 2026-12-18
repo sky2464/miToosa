@@ -11,6 +11,8 @@ class MissionStore {
 
   static const _dailyKey = 'missions_daily';
   static const _weeklyKey = 'missions_weekly';
+  static const _paidKey = 'missions_paid';
+  static const _paidCap = 60;
 
   static Future<MissionStore> load() async =>
       MissionStore(await SharedPreferences.getInstance());
@@ -53,5 +55,24 @@ class MissionStore {
     await _write(_dailyKey, updated.where((m) => !m.weekly).toList());
     await _write(_weeklyKey, updated.where((m) => m.weekly).toList());
     return updated;
+  }
+
+  /// Coins owed for completed missions in [missions] that were never paid.
+  ///
+  /// Each mission id is paid at most once, even when the device clock moves
+  /// back and regenerates an earlier day's missions (BL-56 AC-002/AC-006).
+  /// [dailyCap] limits the coins paid per call; unpaid missions stay unpaid.
+  Future<int> claimPayouts(List<Mission> missions, {int? dailyCap}) async {
+    final paid = (_prefs.getStringList(_paidKey) ?? const <String>[]).toList();
+    var total = 0;
+    for (final m in missions) {
+      if (!m.isComplete || paid.contains(m.id)) continue;
+      if (dailyCap != null && total + m.coinReward > dailyCap) continue;
+      total += m.coinReward;
+      paid.add(m.id);
+    }
+    if (paid.length > _paidCap) paid.removeRange(0, paid.length - _paidCap);
+    await _prefs.setStringList(_paidKey, paid);
+    return total;
   }
 }

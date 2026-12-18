@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'adaptive_difficulty_engine.dart';
 import 'puzzle_generator.dart';
 import '../models/puzzle.dart';
 
@@ -41,24 +42,29 @@ extension PowerUpInfo on PowerUp {
   };
 }
 
-/// Per-rule adaptive difficulty (#86): looks at the last [window] answers
-/// and nudges the difficulty step down below 60% or up above 95%.
+/// Per-run adaptive difficulty (#86). Collects a window of attempts and asks
+/// [AdaptiveDifficultyEngine] how to move the difficulty offset.
 class AdaptiveDifficulty {
-  AdaptiveDifficulty({this.window = 5});
+  AdaptiveDifficulty({this.window = AdaptiveDifficultyEngine.minAttempts});
 
   final int window;
-  final List<bool> _recent = [];
+  final List<Attempt> _recent = [];
   int offset = 0;
 
-  void record({required bool firstTryCorrect}) {
-    _recent.add(firstTryCorrect);
+  void record({
+    required bool firstTryCorrect,
+    Duration? answerTime,
+    Duration? timeLimit,
+  }) {
+    _recent.add(
+      Attempt(
+        firstTryCorrect: firstTryCorrect,
+        answerTime: answerTime,
+        timeLimit: timeLimit,
+      ),
+    );
     if (_recent.length < window) return;
-    final rate = _recent.where((c) => c).length / _recent.length;
-    if (rate < 0.6) {
-      offset = max(-3, offset - 1);
-    } else if (rate > 0.95) {
-      offset = min(6, offset + 1);
-    }
+    offset = (offset + AdaptiveDifficultyEngine.delta(_recent)).clamp(-3, 6);
     _recent.clear();
   }
 }
@@ -109,6 +115,9 @@ class GameModeSession {
   bool secondChanceArmed = false;
   Duration freezeRemaining = Duration.zero;
   int powerUpsUsed = 0;
+
+  /// Correct/incorrect per answered puzzle, in order (daily share text).
+  final List<bool> results = [];
   int bestStreak = 0;
   int correctWithoutPowerUps = 0;
   bool _usedPowerUpThisPuzzle = false;
@@ -208,7 +217,7 @@ class GameModeSession {
   }
 
   /// Records the player's answer. Returns true when it was correct.
-  bool submit(String optionId) {
+  bool submit(String optionId, {Duration? answerTime, Duration? timeLimit}) {
     if (isOver) return false;
     final correct = _current.validateAnswer(optionId);
     if (!correct && secondChanceArmed) {
@@ -217,7 +226,12 @@ class GameModeSession {
       return false;
     }
     answeredCount++;
-    adaptive.record(firstTryCorrect: correct && !_usedPowerUpThisPuzzle);
+    results.add(correct);
+    adaptive.record(
+      firstTryCorrect: correct && !_usedPowerUpThisPuzzle,
+      answerTime: answerTime,
+      timeLimit: timeLimit,
+    );
     if (correct) {
       correctCount++;
       if (!_usedPowerUpThisPuzzle) correctWithoutPowerUps++;
