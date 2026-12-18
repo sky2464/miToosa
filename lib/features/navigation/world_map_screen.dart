@@ -552,11 +552,27 @@ class _DailySparkHero extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               // PrimaryButton CTA
-              PrimaryButton(
-                fullWidth: true,
-                glow: false,
-                onPressed: onStart,
-                child: const Text('Start session'),
+              // Capped so it stays a button, not a banner, on wide screens.
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 360),
+                  child: PrimaryButton(
+                    fullWidth: true,
+                    onPressed: onStart,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.play_arrow_rounded),
+                        SizedBox(width: 8),
+                        Text('Start session', style: TextStyle(fontSize: 16)),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
