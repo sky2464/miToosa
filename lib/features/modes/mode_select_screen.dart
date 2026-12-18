@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/engine/game_mode_engine.dart';
 import '../../core/models/puzzle.dart';
+import '../../core/engine/mission_engine.dart';
+import '../../data/mission_store.dart';
 import '../../data/mode_scores.dart';
 import 'mode_play_screen.dart';
 
@@ -15,6 +17,7 @@ class ModeSelectScreen extends StatefulWidget {
 
 class _ModeSelectScreenState extends State<ModeSelectScreen> {
   ModeScores? _scores;
+  List<Mission> _missions = const [];
 
   @override
   void initState() {
@@ -24,7 +27,13 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
 
   Future<void> _reload() async {
     final s = await ModeScores.load();
-    if (mounted) setState(() => _scores = s);
+    final m = await (await MissionStore.load()).current();
+    if (mounted) {
+      setState(() {
+        _scores = s;
+        _missions = m;
+      });
+    }
   }
 
   Future<void> _open(GameMode mode) async {
@@ -66,6 +75,31 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (_missions.isNotEmpty) ...[
+            Text('Missions', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            for (final m in _missions)
+              Semantics(
+                label:
+                    '${m.title}: ${m.description}, ${m.progress} of ${m.target}'
+                    '${m.isComplete ? ', complete' : ''}',
+                child: Card(
+                  child: ListTile(
+                    leading: Icon(
+                      m.isComplete
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                    ),
+                    title: Text(m.weekly ? '${m.title} (weekly)' : m.title),
+                    subtitle: Text(m.description),
+                    trailing: Text('${m.progress}/${m.target}'),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 16),
+            Text('Modes', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+          ],
           for (final m in GameMode.values)
             Card(
               child: ListTile(

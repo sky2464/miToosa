@@ -13,6 +13,10 @@ import '../../widgets/primary_button.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/stat_pill.dart';
 import '../../widgets/track_tile.dart';
+import '../../core/engine/streak_engine.dart';
+import '../../data/realm_celebrations.dart';
+import '../../widgets/pulse_glow.dart';
+import '../../widgets/realm_complete_dialog.dart';
 import '../modes/mode_select_screen.dart';
 import 'track_detail_screen.dart';
 
@@ -53,6 +57,29 @@ class _TracksBody extends StatefulWidget {
 
 class _TracksBodyState extends State<_TracksBody> {
   String _filter = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _celebrateRealms());
+  }
+
+  Future<void> _celebrateRealms() async {
+    final catalog = ContentProvider().realms;
+    if (catalog.realms.isEmpty) return;
+    final store = await RealmCelebrations.load();
+    final pending = await store.pending(catalog, widget.progress.levelStars);
+    for (final realm in pending) {
+      if (!mounted) return;
+      final i = catalog.realms.indexOf(realm);
+      await showRealmCompleteDialog(
+        context,
+        realm: realm,
+        next: i + 1 < catalog.realms.length ? catalog.realms[i + 1] : null,
+      );
+      await store.markCelebrated(realm);
+    }
+  }
 
   List<TrackDefinition> get _filtered {
     if (_filter == 'all') return widget.tracks;
@@ -144,10 +171,15 @@ class _TracksBodyState extends State<_TracksBody> {
               Semantics(
                 label:
                     'Daily streak: ${progress.streakCount} ${progress.streakCount == 1 ? 'day' : 'days'}. Earn a milestone reward every 3, 7, 14, 30, 60, 90, 180, and 365 days.',
-                child: StatPill(
-                  icon: const Icon(Icons.local_fire_department),
-                  label: '${progress.streakCount} day streak',
-                  tint: StatPillTint.orange,
+                child: PulseGlow(
+                  active: StreakEngine.milestones.contains(
+                    progress.streakCount,
+                  ),
+                  child: StatPill(
+                    icon: const Icon(Icons.local_fire_department),
+                    label: '${progress.streakCount} day streak',
+                    tint: StatPillTint.orange,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
