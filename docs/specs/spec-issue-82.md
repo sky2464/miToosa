@@ -1,6 +1,6 @@
 # Spec: issue #82 — Practice mode for one puzzle rule
 
-> Source: https://github.com/sky2464/mitoosa/issues/82 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/82 · Drafted 2026-12-17 · Status: ✅ Shipped in #96 (practice mode for one puzzle type)
 
 
 
@@ -19,3 +19,10 @@
 **Open questions.** Does practice consume one of the 25 free games? Recommendation: no, since it earns nothing. Should accuracy history feed #86 adaptive difficulty later? Recommendation: out of scope for v1.
 
 **Size.** S to M. Low risk.
+
+## Tasks
+
+- [x] Practice session locked to one rule; no hearts, XP or free-game cost
+- [x] Nothing written to campaign progress or leaderboard
+- [ ] Add entry points from `how_to_play_modal.dart` and `progress_screen.dart` if not already present
+- [ ] Add an easy/medium/hard picker if playtesters ask for it

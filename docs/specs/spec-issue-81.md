@@ -1,6 +1,6 @@
 # Spec: issue #81 — Endless and timed sprint modes
 
-> Source: https://github.com/sky2464/mitoosa/issues/81 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/81 · Drafted 2026-12-17 · Status: ✅ Shipped in #96 (endless with 3 lives, 60s sprint with combo)
 
 
 
@@ -19,3 +19,12 @@
 **Open questions.** Free-game cost per run, or free to play? Recommendation: one free game per run to keep the economy consistent. Difficulty curve shape for endless: needs a design pass. Master-Plan lists extra modes as a non-goal until retention evidence exists, so do not start before launch data.
 
 **Size.** L.
+
+## Tasks
+
+- [x] Endless mode with rising difficulty and lives
+- [x] 60-second sprint with combo scoring
+- [x] Entry cards on the Game modes screen; best scores stored
+- [ ] Decide the free-game cost per run (spec recommends one free game per run) and document it
+- [ ] Add BL-43 analytics events for run start and end
+- [ ] Tune the endless difficulty curve after playtest data

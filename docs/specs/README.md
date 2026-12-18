@@ -1,6 +1,6 @@
 # Issue specs (drafts)
 
-Drafted 2026-12-17 from open issues. See cross-cutting rules in the overview below.
+Drafted 2026-12-17 from open issues; task breakdowns and shipped status added 2026-12-18. See cross-cutting rules in the overview below.
 
 ## Recommended order
 
@@ -18,8 +18,30 @@ Cross-cutting rules that apply to every spec below:
 - Files stay inside the 500-line budget (BL-38); new logic goes in new files.
 - New user-visible features need an analytics event (BL-43) and, if they collect or notify, a consent update (BL-32).
 
+## Combined AgToosa specs
+
+The per-issue drafts below are consolidated into four AgToosa specs in `docs/archived/`, with Master-Plan rows BL-56 to BL-59:
+
+- [BL-56](../archived/spec-BL-56.md): game modes completion (#80 #81 #82 #83 #84 #86 #94)
+- [BL-57](../archived/spec-BL-57.md): content and tooling (#85 #92 #93)
+- [BL-58](../archived/spec-BL-58.md): retention and monetization expansion (#87 #88 #89 #90)
+- [BL-59](../archived/spec-BL-59.md): launch verification and polish (#46 #91 #100)
+
+## Status at a glance
+
+PRs #96–#99 shipped much of the post-launch wave. Each spec now ends with a `## Tasks` checklist (`[x]` shipped, `[ ]` open).
+
+| Status | Issues |
+|--------|--------|
+| ✅ Shipped | #80, #81, #82, #85, #91, #93, #94 (follow-up checks remain in each spec) |
+| 🟨 Partly shipped | #83, #84, #86, #89, #90, #92 |
+| ⬜ Not started | #87, #88 |
+| 🟦 Owner task | #46 |
+| 🟨 In review | #100 |
+
 ## Index
 
+- [#100 Redesign the Start session button](spec-issue-100.md)
 - [#94 Fun mode without a timer](spec-issue-94.md)
 - [#93 Developer mode that unlocks every level for QA](spec-issue-93.md)
 - [#92 Hand-authored themed worlds with linear unlock](spec-issue-92.md)

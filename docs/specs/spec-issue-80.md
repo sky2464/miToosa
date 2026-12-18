@@ -1,6 +1,6 @@
 # Spec: issue #80 — Daily challenge
 
-> Source: https://github.com/sky2464/mitoosa/issues/80 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/80 · Drafted 2026-12-17 · Status: ✅ Shipped in #96 (`game_mode_engine.dart`, Game modes screen)
 
 
 
@@ -19,3 +19,12 @@
 **Open questions.** Which timezone defines "the day"? Recommendation: device local date, accepting small cross-timezone mismatch since there is no server. Does it count against the 25 free games? Recommendation: no, it is a separate daily entry.
 
 **Size.** M. Needs BL-42 (done) and BL-43.
+
+## Tasks
+
+- [x] Date-seeded scheduler producing the same five puzzles per local day
+- [x] Daily entry on the Game modes screen; best score kept in SharedPreferences (no Hive bump)
+- [ ] Decide whether to add the once-per-day reward (coins arrived in #98; confirm the daily result pays through the atomic commit)
+- [ ] Add a spoiler-free share string for the daily result
+- [ ] Add the BL-43 analytics event for daily start and finish
+- [ ] Add a device-clock-change test (same date cannot re-grant)

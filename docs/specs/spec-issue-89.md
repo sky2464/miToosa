@@ -1,6 +1,6 @@
 # Spec: issue #89 — Season pass with free and premium tracks
 
-> Source: https://github.com/sky2464/mitoosa/issues/89 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/89 · Drafted 2026-12-17 · Status: 🟨 Free half shipped in #98 (10 monthly tiers); premium track open
 
 
 
@@ -19,3 +19,12 @@
 **Open questions.** Season length, price, grace period, and whether to run one at all before BL-05. Do not start before #90 and BL-05.
 
 **Size.** XL. Post-validation only.
+
+## Tasks
+
+- [x] 10-tier monthly season track from game-mode points; each tier pays coins once
+- [ ] Grow to the 30-tier table in `assets/content/season_pass.json` if wanted
+- [ ] Add non-coin rewards (hints, streak freezes, XP boosts, cosmetics)
+- [ ] Premium track, blocked on BL-05 (VIP/IAP)
+- [ ] Offline-safe season rollover with catch-up; tests for skipped seasons
+- [ ] Decide season length, price and grace period (owner)

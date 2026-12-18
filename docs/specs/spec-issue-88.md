@@ -1,6 +1,6 @@
 # Spec: issue #88 — Weekly leagues with promotion tiers
 
-> Source: https://github.com/sky2464/mitoosa/issues/88 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/88 · Drafted 2026-12-17 · Status: ⬜ Not started — decision needed on simulated competitors
 
 
 
@@ -19,3 +19,12 @@
 **Open questions.** Whether showing simulated competitors is acceptable. Recommendation: either label them honestly or wait for real cohorts; do not imply real people. Depends on BL-04; post-validation (EP-03).
 
 **Size.** M for local v1, L with a backend.
+
+## Tasks
+
+- [ ] Decide: label a bot ladder honestly, or wait for real cohorts (BL-04 or #87)
+- [ ] Write `lib/core/engine/league_engine.dart`: six tiers, ISO-week rollover, promotion and demotion
+- [ ] Deterministic bot ladder seeded by week and tier, capped by the weekly XP ceiling
+- [ ] Persist tier and weekly results in `PlayerProgress` (adapter bump and migration test)
+- [ ] League screen and week-end result dialog
+- [ ] Engine tests: boundaries, missed weeks, clock changes

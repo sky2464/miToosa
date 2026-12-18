@@ -1,6 +1,6 @@
 # Spec: issue #91 — Local reminder notifications
 
-> Source: https://github.com/sky2464/mitoosa/issues/91 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/91 · Drafted 2026-12-17 · Status: ✅ Shipped in #99 (daily 6 pm reminder); follow-ups open
 
 
 
@@ -19,3 +19,12 @@
 **Open questions.** Default reminder time and quiet hours. Android 13+ and exact-alarm permission choice (inexact is enough). Needs BL-32 consent work first.
 
 **Size.** M.
+
+## Tasks
+
+- [x] Settings toggle, off by default; permission asked only on enabling; hidden on web
+- [ ] Verify a notification actually arrives on an iPhone and an Android device (not checked in #99)
+- [ ] Check an Android build
+- [ ] Update `docs/PRIVACY-POLICY.md`, `privacy_disclosure_copy.dart` and App Store privacy answers for local notifications
+- [ ] Add the streak-at-risk reminder and a chosen time, if wanted
+- [ ] Investigate the `flutter build ios --simulator` Xcode status 255 from #99

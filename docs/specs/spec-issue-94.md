@@ -1,6 +1,6 @@
 # Spec: issue #94 — Fun mode without a timer
 
-> Source: https://github.com/sky2464/mitoosa/issues/94 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/94 · Drafted 2026-12-17 · Status: ✅ Shipped in #96 as practice mode (no timer)
 
 
 
@@ -19,3 +19,8 @@
 **Open questions.** Is fun mode lower reward in general, or only without the time bonus? Recommendation: only the bonus differs. Does the choice live per player or per track? Recommendation: per player.
 
 **Size.** S.
+
+## Tasks
+
+- [x] Practice mode has no run timer or timed bonus
+- [ ] Decide whether a global fun/challenge setting is still wanted for the campaign (spec's `playMode`); if not, close #94 as covered by practice

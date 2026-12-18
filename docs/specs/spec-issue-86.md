@@ -1,6 +1,6 @@
 # Spec: issue #86 — Per-rule adaptive difficulty using answer time
 
-> Source: https://github.com/sky2464/mitoosa/issues/86 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/86 · Drafted 2026-12-17 · Status: 🟨 Partly shipped in #97 (game modes only, accuracy only)
 
 
 
@@ -19,3 +19,11 @@
 **Open questions.** Window size and exact time ratios need playtest data; ship with the issue's numbers and tune later. Fun mode (#94) has no time limit: use accuracy only.
 
 **Size.** M. Feeds BL-44; depends on BL-39, BL-40.
+
+## Tasks
+
+- [x] Practice mode steps down below 60% and up above 95% over a 5-answer window
+- [ ] Extract to `lib/core/engine/adaptive_difficulty_engine.dart` with named constants
+- [ ] Add answer-time input (average under ~40% of limit nudges up, over ~85% eases off)
+- [ ] Persist a 10–20 attempt window per rule in `PlayerProgress` (adapter bump and migration test)
+- [ ] Apply to campaign levels (BL-44)
