@@ -68,7 +68,7 @@ class _ProgressBody extends ConsumerWidget {
       ('memory_marvel', 'Memory marvel', 'Beat Memory Lab level 25', 25),
       ('logic_legend', 'Logic legend', '30 logic puzzles, no hints', 30),
       ('daily_spark', 'Daily spark', '7-day streak', 7),
-      ('ultimate_brain', 'Ultimate brain', 'All tracks at level 20+', 23),
+      ('ultimate_brain', 'Ultimate brain', 'All tracks at level 20+', 30),
     ];
     return defs.map((d) {
       final (id, name, sub, total) = d;

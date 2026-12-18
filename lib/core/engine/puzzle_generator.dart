@@ -9,6 +9,7 @@ part 'generators/puzzle_generator_logic_rules.dart';
 part 'generators/puzzle_generator_math_rules.dart';
 part 'generators/puzzle_generator_science_rules.dart';
 part 'generators/puzzle_generator_grid_rules.dart';
+part 'generators/puzzle_generator_iq_rules.dart';
 
 mixin PuzzleGeneratorBase {
   Random get random;
@@ -34,7 +35,8 @@ class _PuzzleGeneratorEngine
         PuzzleGeneratorLogicRules,
         PuzzleGeneratorMathRules,
         PuzzleGeneratorScienceRules,
-        PuzzleGeneratorGridRules {
+        PuzzleGeneratorGridRules,
+        PuzzleGeneratorIqRules {
   @override
   final Random random;
 
@@ -68,6 +70,13 @@ class _PuzzleGeneratorEngine
       PuzzleRule.physicsMomentum => _generatePhysicsMomentum(difficulty),
       PuzzleRule.physicsBalance => _generatePhysicsBalance(difficulty),
       PuzzleRule.numberGrid => _generateNumberGrid(difficulty),
+      PuzzleRule.rotationMatch => _generateRotationMatch(difficulty),
+      PuzzleRule.ruleDiscovery => _generateRuleDiscovery(difficulty),
+      PuzzleRule.analogyComplete => _generateAnalogyComplete(difficulty),
+      PuzzleRule.numberSequence => _generateNumberSequence(difficulty),
+      PuzzleRule.trajectoryPredict => _generateTrajectoryPredict(difficulty),
+      PuzzleRule.wavePattern => _generateWavePattern(difficulty),
+      PuzzleRule.pendulumSwing => _generatePendulumSwing(difficulty),
     };
   }
 }

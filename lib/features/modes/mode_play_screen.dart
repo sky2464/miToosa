@@ -1,0 +1,250 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../core/engine/game_mode_engine.dart';
+import '../../core/models/puzzle.dart';
+import '../../data/mode_scores.dart';
+import '../../theme/design_tokens.dart';
+import '../../widgets/primary_button.dart';
+import '../../widgets/shape_renderer.dart';
+
+/// Plays one run of a [GameMode] (daily, endless, sprint, practice).
+class ModePlayScreen extends StatefulWidget {
+  const ModePlayScreen({super.key, required this.mode, this.practiceRule});
+
+  final GameMode mode;
+  final PuzzleRule? practiceRule;
+
+  @override
+  State<ModePlayScreen> createState() => _ModePlayScreenState();
+}
+
+class _ModePlayScreenState extends State<ModePlayScreen> {
+  late GameModeSession _session;
+  Timer? _timer;
+  bool? _lastCorrect;
+  bool _newBest = false;
+  bool _saved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _start() {
+    _session = GameModeSession(
+      mode: widget.mode,
+      practiceRule: widget.practiceRule,
+    );
+    _lastCorrect = null;
+    _newBest = false;
+    _saved = false;
+    _timer?.cancel();
+    if (widget.mode == GameMode.sprint) {
+      _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+        if (!mounted) return;
+        setState(() => _session.tick(const Duration(milliseconds: 250)));
+        if (_session.isOver) _finish();
+      });
+    }
+  }
+
+  Future<void> _finish() async {
+    _timer?.cancel();
+    if (_saved) return;
+    _saved = true;
+    final scores = await ModeScores.load();
+    final best = await scores.record(widget.mode, _session.score);
+    if (mounted) setState(() => _newBest = best);
+  }
+
+  void _answer(PuzzleOption option) {
+    final correct = _session.submit(option.id);
+    setState(() => _lastCorrect = correct);
+    if (_session.isOver) _finish();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Widget _optionContent(PuzzleOption o) {
+    if (o.label != null) {
+      return Text(
+        o.label!,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+      );
+    }
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 6,
+      runSpacing: 6,
+      children: [for (final i in o.items) ShapeRenderer(item: i, size: 28)],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _session;
+    final theme = Theme.of(context);
+    if (s.isOver) return _results(context);
+    final p = s.currentPuzzle;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.mode.title),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Semantics(
+                label: 'Score ${s.score}',
+                child: Text(
+                  '${s.score} pts',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _statusRow(context),
+              const SizedBox(height: 16),
+              Text(
+                p.prompt,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 16),
+              if (p.targetItems.isNotEmpty)
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final i in p.targetItems)
+                      ShapeRenderer(item: i, size: 44),
+                  ],
+                ),
+              const Spacer(),
+              if (_lastCorrect != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    _lastCorrect! ? 'Correct!' : 'Not quite',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: _lastCorrect! ? AP.emerald : AP.pink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (var i = 0; i < p.options.length; i++)
+                    Semantics(
+                      button: true,
+                      label:
+                          p.options[i].label ??
+                          'Option ${i + 1}: ${p.options[i].items.map((e) => e.description).join(', ')}',
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 120,
+                          minHeight: 64,
+                        ),
+                        child: OutlinedButton(
+                          onPressed: () => _answer(p.options[i]),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: ExcludeSemantics(
+                              child: _optionContent(p.options[i]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _statusRow(BuildContext context) {
+    final s = _session;
+    final parts = <String>[
+      if (s.livesRemaining != null) '❤️ ${s.livesRemaining}',
+      if (s.timeRemaining != null) '⏱ ${s.timeRemaining!.inSeconds}s',
+      if (widget.mode == GameMode.daily)
+        'Puzzle ${s.answeredCount + 1}/${GameModeSession.dailyPuzzleCount}',
+      if (widget.mode == GameMode.sprint && s.combo > 1)
+        '×${s.combo.toStringAsFixed(1)} combo',
+      if (widget.mode == GameMode.practice) '${s.correctCount} correct',
+    ];
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        parts.join('   '),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+    );
+  }
+
+  Widget _results(BuildContext context) {
+    final s = _session;
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.mode.title)),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '${s.score} points',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.displaySmall,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${s.correctCount} of ${s.answeredCount} correct'
+                '${_newBest ? '  ·  New best!' : ''}',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              if (widget.mode != GameMode.daily)
+                PrimaryButton(
+                  fullWidth: true,
+                  onPressed: () => setState(_start),
+                  child: const Text('Play again'),
+                ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Done'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

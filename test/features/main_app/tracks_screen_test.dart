@@ -144,7 +144,7 @@ void main() {
     testWidgets('filters tracks by Logic and All categories', (tester) async {
       addTearDown(() => ContentProvider().tracks = []);
 
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = const Size(390, 1400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
         tester.view.resetPhysicalSize();

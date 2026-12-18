@@ -2,12 +2,14 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'content/catalog_validator.dart';
+import 'content/realm_catalog.dart';
 import 'models/gameplay_level.dart';
 import 'models/puzzle.dart';
 import 'engine/puzzle_generator.dart';
 import 'tutorial/tutorial_repository.dart';
 
 export 'content/catalog_validator.dart';
+export 'content/realm_catalog.dart';
 export 'tutorial/tutorial_definition.dart';
 export 'tutorial/tutorial_repository.dart';
 
@@ -55,6 +57,7 @@ class ContentProvider {
   static const int puzzlesPerSession = 5;
 
   List<TrackDefinition> tracks = [];
+  RealmCatalog realms = RealmCatalog(const []);
   final PuzzleGenerator _generator = PuzzleGenerator();
   final TutorialRepository tutorials = TutorialRepository();
 
@@ -69,6 +72,9 @@ class ContentProvider {
       return TrackDefinition.fromJson(map);
     }).toList();
     CatalogValidator.validateTracks(tracks);
+    realms = RealmCatalog.parse(
+      await rootBundle.loadString('assets/content/realms.json'),
+    )..validate(tracks.map((t) => t.id));
     await tutorials.loadFromAsset('assets/content/tutorials.json');
     tutorials.validateAgainstTracks(tracks);
   }

@@ -1,0 +1,88 @@
+[
+  {
+    "id": "realm_1",
+    "name": "Shape Garden",
+    "subtitle": "Master the basics",
+    "icon": "🌱",
+    "trackIds": [
+      "track_1",
+      "track_2",
+      "track_3"
+    ]
+  },
+  {
+    "id": "realm_2",
+    "name": "Color Kingdom",
+    "subtitle": "Spot patterns and gaps",
+    "icon": "🎨",
+    "trackIds": [
+      "track_4",
+      "track_5",
+      "track_6"
+    ]
+  },
+  {
+    "id": "realm_3",
+    "name": "Number Forest",
+    "subtitle": "Arithmetic and algebra",
+    "icon": "🌲",
+    "trackIds": [
+      "track_10",
+      "track_11",
+      "track_12",
+      "track_13",
+      "track_14",
+      "track_15"
+    ]
+  },
+  {
+    "id": "realm_4",
+    "name": "Sequence Swamp",
+    "subtitle": "Rules, analogies and chains",
+    "icon": "🐸",
+    "trackIds": [
+      "track_25",
+      "track_26",
+      "track_27",
+      "track_29"
+    ]
+  },
+  {
+    "id": "realm_5",
+    "name": "Rotation Realm",
+    "subtitle": "Space, angles and symmetry",
+    "icon": "🧭",
+    "trackIds": [
+      "track_24",
+      "track_16",
+      "track_17",
+      "track_18"
+    ]
+  },
+  {
+    "id": "realm_6",
+    "name": "Grid Galaxy",
+    "subtitle": "Codes, gates and grids",
+    "icon": "🌌",
+    "trackIds": [
+      "track_22",
+      "track_7",
+      "track_8",
+      "track_9",
+      "track_23"
+    ]
+  },
+  {
+    "id": "realm_7",
+    "name": "Physics Peak",
+    "subtitle": "Forces, motion and waves",
+    "icon": "🏔️",
+    "trackIds": [
+      "track_19",
+      "track_20",
+      "track_21",
+      "track_28",
+      "track_30"
+    ]
+  }
+]

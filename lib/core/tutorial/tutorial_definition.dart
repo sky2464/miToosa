@@ -104,5 +104,15 @@ TutorialDemoType demoTypeForRule(PuzzleRule rule) {
       return TutorialDemoType.physics;
     case PuzzleRule.numberGrid:
       return TutorialDemoType.grid;
+    case PuzzleRule.rotationMatch:
+    case PuzzleRule.wavePattern:
+      return TutorialDemoType.sequence;
+    case PuzzleRule.ruleDiscovery:
+    case PuzzleRule.analogyComplete:
+    case PuzzleRule.numberSequence:
+      return TutorialDemoType.math;
+    case PuzzleRule.trajectoryPredict:
+    case PuzzleRule.pendulumSwing:
+      return TutorialDemoType.physics;
   }
 }
