@@ -18,6 +18,15 @@ Cross-cutting rules that apply to every spec below:
 - Files stay inside the 500-line budget (BL-38); new logic goes in new files.
 - New user-visible features need an analytics event (BL-43) and, if they collect or notify, a consent update (BL-32).
 
+## Combined AgToosa specs
+
+The per-issue drafts below are consolidated into four AgToosa specs in `docs/archived/`, with Master-Plan rows BL-56 to BL-59:
+
+- [BL-56](../archived/spec-BL-56.md): game modes completion (#80 #81 #82 #83 #84 #86 #94)
+- [BL-57](../archived/spec-BL-57.md): content and tooling (#85 #92 #93)
+- [BL-58](../archived/spec-BL-58.md): retention and monetization expansion (#87 #88 #89 #90)
+- [BL-59](../archived/spec-BL-59.md): launch verification and polish (#46 #91 #100)
+
 ## Status at a glance
 
 PRs #96–#99 shipped much of the post-launch wave. Each spec now ends with a `## Tasks` checklist (`[x]` shipped, `[ ]` open).

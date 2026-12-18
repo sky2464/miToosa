@@ -1,0 +1,102 @@
+# Spec: BL-57 — Content and tooling: new puzzle rules, themed realms, developer unlock
+
+> **Story ID:** BL-57  
+> **Epic:** EP-06 Premium Quality Roadmap  
+> **Status:** 🟦 Todo (spec draft, awaiting approval)  
+> **Estimate:** L  
+> **Spec created:** 2026-12-18  
+> **Mode:** `/agtoosa-spec` combined draft; interview skipped, assumptions documented. Consolidates issues #85, #92, #93. Per-issue detail: `docs/specs/spec-issue-N.md`.
+
+## 1. Requirements
+
+### 1.1 Goal Contract
+
+| Field | Value |
+|-------|-------|
+| Goal | Make the seven iToosa-derived rules (tracks 24–30), the realm structure and the developer unlock release-quality |
+| User outcome | New puzzle rules are solvable, accessible and well themed; QA can reach any level quickly |
+| Success condition | Every new rule passes a 1,000-seed independent solvability test; realms validate in CI; dev unlock cannot appear in release |
+| Proof / evidence | Generator tests, `catalog_validator.dart` tests, release-build check |
+| Non-goals | Authoring all 120 originally proposed levels without BL-53 review; paid content |
+| Assumptions | Shipped state per PR #96 (realms, tracks 24–30) and #98 (debug-only toggle) |
+| Risks | Animated rules (trajectory, wave, pendulum) unsolvable by design or inaccessible; dev flag leaking into release |
+| Unresolved questions | Whether to author the 8 × 15 world plan or keep the 7 realms over 30 tracks; per-realm theme colors |
+
+### 1.2 User Stories
+
+**As a** player, **I want** new puzzle rules that are fair and readable without color or motion **so that** every rule is playable.
+
+**As a** tester, **I want** to unlock every level in debug builds **so that** QA and journey tests are fast.
+
+### 1.3 Acceptance Criteria (EARS)
+
+| ID | EARS | Priority |
+|----|------|----------|
+| AC-001 | WHEN each of the seven new rules generates a puzzle for 1,000 seeds THE SYSTEM SHALL pass an independent solvability validator | Must |
+| AC-002 | WHEN a new rule is shown THE SYSTEM SHALL provide a non-color cue (BL-47) and honour reduced motion for animated rules | Must |
+| AC-003 | WHEN the new levels are added THE SYSTEM SHALL record BL-53 content review | Should |
+| AC-004 | WHEN `realms.json` is edited THE SYSTEM SHALL fail CI if a track is missing, duplicated or unreachable | Must |
+| AC-005 | WHEN a player has progress in a realm THE SYSTEM SHALL never lock that realm | Must |
+| AC-006 | WHEN the app runs in debug or profile and the unlock toggle is on THE SYSTEM SHALL open all levels; in release it SHALL ignore the flag | Must |
+| AC-007 | WHEN dev unlock is on THE SYSTEM SHALL NOT persist the flag or count its rewards as real progress (BL-45) | Must |
+
+### 1.4 Out of Scope
+
+- Paid unlocks of any realm or rule.
+- Backend-driven content.
+
+## 2. Design
+
+### 2.1 Architecture Blueprint
+
+```
+Files to change:
+  - lib/core/engine/puzzle_generator_iq_rules.dart   — validators for the seven rules
+  - lib/core/content/catalog_validator.dart          — validate assets/content/realms.json
+  - lib/features/settings/**                         — dev toggle guard
+  - lib/core/engine/progression_engine.dart          — dev flag read, reward exclusion
+
+Files to create:
+  - test/core/engine/iq_rules_solvability_test.dart
+  - test/release/dev_unlock_release_test.dart
+```
+
+### 2.2 Data Flow
+
+1. Generator emits a puzzle from a seed; the validator solves it independently and compares.
+2. Catalog validator checks realm membership at test time.
+3. Dev flag is an in-memory provider read by the unlock check; release builds compile it out.
+
+### 2.3 Threat Model (STRIDE)
+
+| Threat | Category | Mitigation |
+|--------|----------|------------|
+| Dev unlock shipped in release | Elevation of privilege | `kReleaseMode` guard plus test |
+| Unsolvable puzzle | Denial of service (player stuck) | 1,000-seed validator |
+
+## 3. Tasks
+
+### 3.1 Task Tree
+
+- [x] **1.** Shipped baseline: seven rules as tracks 24–30, 7 realms with linear unlock, realm-complete dialog, debug-only unlock toggle
+- [ ] **2.** Puzzle rule quality
+  - [ ] 2.1 Independent solvability validator and 1,000-seed test per rule — _Requirements: AC-001_
+  - [ ] 2.2 Non-color cues and reduced-motion for animated rules — _Requirements: AC-002_
+  - [ ] 2.3 BL-53 content review of new levels `[manual]` — _Requirements: AC-003_
+- [ ] **3.** Realms
+  - [ ] 3.1 Validate `realms.json` in `catalog_validator.dart` — _Requirements: AC-004_
+  - [ ] 3.2 Test that existing progress is never locked — _Requirements: AC-005_
+  - [ ] 3.3 Decide on authoring 8 × 15 levels or keeping the current structure `[manual]` — _Requirements: AC-003_
+- [ ] **4.** Developer unlock
+  - [ ] 4.1 Release-build test that the flag is ignored — _Requirements: AC-006_
+  - [ ] 4.2 Do not persist the flag or count dev rewards — _Requirements: AC-007_
+
+### 3.2 Wave Plan
+
+**Wave 1 (parallel):** 2.1, 3.1, 4.1
+**Wave 2 (after Wave 1):** 2.2, 3.2, 4.2
+**Wave 3:** 2.3, 3.3
+
+### 3.3 Test Plan
+
+Test plan to be generated by `/agtoosa-spec` Part 4: `docs/AgToosa_TestPlan-BL-57.md`.
