@@ -14,6 +14,7 @@ import '../../widgets/featured_track.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/kinetic_progress_bar.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/start_session_button.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/stat_pill.dart';
 import '../../widgets/track_tile.dart';
@@ -560,29 +561,7 @@ class _DailySparkHero extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              // PrimaryButton CTA
-              // Capped so it stays a button, not a banner, on wide screens.
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 360),
-                  child: PrimaryButton(
-                    fullWidth: true,
-                    onPressed: onStart,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.play_arrow_rounded),
-                        SizedBox(width: 8),
-                        Text('Start session', style: TextStyle(fontSize: 16)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              StartSessionButton(onPressed: onStart),
             ],
           ),
         ],

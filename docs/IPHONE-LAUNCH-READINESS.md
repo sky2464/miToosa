@@ -82,6 +82,7 @@ flutter run --dart-define=FIREBASE_ENABLED=true
 
 - [ ] Use [iPhone TestFlight QA Checklist](qa/iphone-testflight-qa-checklist.md) and record the run with the [evidence template](qa/iphone-testflight-evidence-template.md).
 - [ ] TestFlight install on a real iPhone.
+  > **BL-25 gate: deferred (2026-12-18).** The checklist and evidence template are ready, but the run needs a physical iPhone and a TestFlight build, which only the owner can do. The gate stays open and blocks submission until `docs/qa/iphone-testflight-evidence-template.md` is filled in.
 - [ ] Cold launch.
 - [ ] Onboarding.
 - [ ] Full gameplay session.

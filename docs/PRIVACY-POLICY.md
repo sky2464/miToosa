@@ -21,6 +21,11 @@ miToosa is a **local-first** puzzle game. Game progress, preferences, and anonym
 | Game progress (XP, coins, stars, streaks, hearts, diamonds, difficulty settings, tutorial state) | Track your gameplay progress | Hive database (AES-256 encrypted) |
 | Session timestamps (start/end, duration) | Local telemetry and analytics readiness | Hive database |
 | Difficulty preferences | Adaptive difficulty tuning | Hive database (encrypted) |
+| Daily reminder on/off choice | Remember whether you asked for a reminder | Device preferences |
+
+### Local notifications (optional daily reminder)
+
+The daily reminder is **off by default**. If you turn it on in **Settings**, miToosa asks your device for notification permission at that moment and schedules one local notification at 6 PM each day. The notification is created and delivered by your device. Nothing about it is sent to us or to any server, and it uses no push service or account. Turn the setting off to cancel it, or change the permission in your device settings at any time.
 
 ### Sent when Firebase analytics is enabled (`FIREBASE_ENABLED=true`)
 

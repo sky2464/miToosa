@@ -10,9 +10,11 @@ class FakeScheduler implements ReminderScheduler {
   final bool granted;
   int? hour;
   bool cancelled = false;
+  int permissionAsks = 0;
 
   @override
   Future<bool> scheduleDaily(int h) async {
+    permissionAsks++;
     if (!granted) return false;
     hour = h;
     return true;
@@ -44,6 +46,34 @@ void main() {
     );
     expect(await s.setEnabled(true), isFalse);
     expect(s.enabled, isFalse);
+  });
+
+  test('off schedules nothing and never asks for permission', () async {
+    final fake = FakeScheduler();
+    final s = ReminderService(await SharedPreferences.getInstance(), fake);
+    // Fresh install: nothing is scheduled or requested just by loading.
+    expect(s.enabled, isFalse);
+    expect(fake.hour, isNull);
+    expect(fake.permissionAsks, 0);
+    // Turning it off only cancels.
+    expect(await s.setEnabled(false), isFalse);
+    expect(fake.permissionAsks, 0);
+    expect(fake.hour, isNull);
+  });
+
+  testWidgets('showing the row does not ask for permission', (tester) async {
+    final fake = FakeScheduler();
+    final service = ReminderService(
+      await SharedPreferences.getInstance(),
+      fake,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ReminderRow(load: () async => service)),
+      ),
+    );
+    await tester.pump();
+    expect(fake.permissionAsks, 0);
   });
 
   testWidgets('row explains a refused permission', (tester) async {
