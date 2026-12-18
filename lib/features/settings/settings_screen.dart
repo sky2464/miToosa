@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/engine/progression_engine.dart';
+import '../../data/dev_flags.dart';
 import '../../data/player_progress.dart';
 import '../../data/player_progress_provider.dart';
 import '../../theme/design_system.dart';
@@ -303,6 +305,31 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
         ),
         const SizedBox(height: 16),
 
+        if (kDebugMode) ...[
+          const _SectionLabel('Developer'),
+          const SizedBox(height: 8),
+          GlassCard(
+            borderRadius: AethericPulseDark.radiusCard,
+            padding: const EdgeInsets.symmetric(
+              vertical: 2,
+              horizontal: AethericPulseDark.spaceMd,
+            ),
+            child: SettingsRow(
+              icon: const Icon(Icons.lock_open_outlined),
+              title: 'Unlock all levels',
+              subtitle: 'Debug builds only, for testing',
+              trailing: ToggleSwitch(
+                semanticsLabel: 'Unlock all levels',
+                value: DevFlags.unlockAll,
+                onChanged: (v) async {
+                  await DevFlags.setUnlockAll(v);
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         const _SectionLabel('Experimental'),
         const SizedBox(height: 8),
         GlassCard(

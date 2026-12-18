@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/content_provider.dart';
 import '../../core/engine/progression_engine.dart';
+import '../../data/dev_flags.dart';
 import '../../data/player_progress.dart';
 import '../../data/player_progress_provider.dart';
 import '../../theme/design_system.dart';
@@ -51,7 +52,7 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen>
 
   /// True when [index] is accessible to the player.
   bool _isPlayable(int index, PlayerProgress progress) {
-    if (index == 0) return true;
+    if (index == 0 || DevFlags.unlockAll) return true;
     return _hasMetGate(index - 1, progress);
   }
 

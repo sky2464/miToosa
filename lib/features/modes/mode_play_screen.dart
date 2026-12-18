@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/engine/game_mode_engine.dart';
 import '../../core/models/puzzle.dart';
+import '../../data/coin_wallet.dart';
+import '../../data/cosmetics_store.dart';
+import '../../data/season_store.dart';
 import '../../core/engine/mission_engine.dart';
 import '../../data/mission_store.dart';
 import '../../data/mode_scores.dart';
@@ -14,7 +17,15 @@ import '../../widgets/shape_renderer.dart';
 
 /// Plays one run of a [GameMode] (daily, endless, sprint, practice).
 class ModePlayScreen extends StatefulWidget {
-  const ModePlayScreen({super.key, required this.mode, this.practiceRule});
+  const ModePlayScreen({
+    super.key,
+    required this.mode,
+    this.practiceRule,
+    this.wallet,
+  });
+
+  /// Enables mission payouts and buying power-ups. Null disables both.
+  final CoinWallet? wallet;
 
   final GameMode mode;
   final PuzzleRule? practiceRule;
@@ -30,6 +41,8 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
   bool _newBest = false;
   bool _saved = false;
   bool _ended = false;
+  int _coinsEarned = 0;
+  List<Color>? _confetti;
 
   @override
   void initState() {
@@ -46,6 +59,7 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
     _newBest = false;
     _saved = false;
     _ended = false;
+    _coinsEarned = 0;
     _timer?.cancel();
     if (widget.mode == GameMode.sprint) {
       _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
@@ -63,7 +77,12 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
     final scores = await ModeScores.load();
     final best = await scores.record(widget.mode, _session.score);
     final sess = _session;
-    await (await MissionStore.load()).recordRun(
+    final missions = await MissionStore.load();
+    final before = {
+      for (final m in await missions.current())
+        if (m.isComplete) m.id,
+    };
+    final after = await missions.recordRun(
       RunSummary(
         correct: sess.correctCount,
         bestStreak: sess.bestStreak,
@@ -74,6 +93,21 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
             sess.correctCount == sess.answeredCount,
       ),
     );
+    var earned = 0;
+    for (final m in after) {
+      if (m.isComplete && !before.contains(m.id)) earned += m.coinReward;
+    }
+    if (earned > 0) await widget.wallet?.add(earned);
+    if (widget.mode != GameMode.practice) {
+      await (await SeasonStore.load()).addXp(sess.score);
+    }
+    final palette = (await CosmeticsStore.load()).equipped.colors;
+    if (mounted) {
+      setState(() {
+        _coinsEarned = widget.wallet == null ? 0 : earned;
+        _confetti = palette;
+      });
+    }
     if (mounted) setState(() => _newBest = best);
   }
 
@@ -227,14 +261,37 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
     children: [
       for (final p in PowerUp.values)
         if (p != PowerUp.timeFreeze || _session.timeRemaining != null)
-          ActionChip(
-            label: Text('${p.title} ×${_session.powerUps[p]}'),
-            onPressed: _session.canUse(p)
-                ? () => setState(() => _session.use(p))
-                : null,
-          ),
+          _powerUpChip(p),
     ],
   );
+
+  Widget _powerUpChip(PowerUp p) {
+    final owned = _session.powerUps[p] ?? 0;
+    final buyable = owned == 0 && widget.wallet != null;
+    return ActionChip(
+      label: Text(
+        buyable ? '${p.title} · ${p.cost} coins' : '${p.title} ×$owned',
+      ),
+      onPressed: buyable
+          ? () => _buy(p)
+          : _session.canUse(p)
+          ? () => setState(() => _session.use(p))
+          : null,
+    );
+  }
+
+  Future<void> _buy(PowerUp p) async {
+    final session = _session;
+    final ok = await widget.wallet!.spend(p.cost);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => session.grant(p));
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Not enough coins.')));
+    }
+  }
 
   Widget _statusRow(BuildContext context) {
     final s = _session;
@@ -265,7 +322,10 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
       appBar: AppBar(title: Text(widget.mode.title)),
       body: Stack(
         children: [
-          if (celebrate) const Positioned.fill(child: ConfettiBurst()),
+          if (celebrate)
+            Positioned.fill(
+              child: ConfettiBurst(key: ValueKey(_confetti), colors: _confetti),
+            ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -281,7 +341,8 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
                   const SizedBox(height: 8),
                   Text(
                     '${s.correctCount} of ${s.answeredCount} correct'
-                    '${_newBest ? '  ·  New best!' : ''}',
+                    '${_newBest ? '  ·  New best!' : ''}'
+                    '${_coinsEarned > 0 ? '  ·  +$_coinsEarned coins' : ''}',
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 24),

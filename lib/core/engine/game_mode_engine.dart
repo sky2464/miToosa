@@ -23,11 +23,17 @@ extension GameModeInfo on GameMode {
   };
 }
 
-/// Free per-run helpers (iToosa power-ups, #84). miToosa has no coin economy
-/// yet, so each run grants a small allowance instead of a purchase.
+/// Per-run helpers (iToosa power-ups, #84). Each run grants one of each;
+/// more can be bought with coins.
 enum PowerUp { fiftyFifty, secondChance, timeFreeze }
 
 extension PowerUpInfo on PowerUp {
+  int get cost => switch (this) {
+    PowerUp.fiftyFifty => 20,
+    PowerUp.secondChance => 25,
+    PowerUp.timeFreeze => 15,
+  };
+
   String get title => switch (this) {
     PowerUp.fiftyFifty => '50/50',
     PowerUp.secondChance => 'Second chance',
@@ -153,6 +159,9 @@ class GameModeSession {
     rule: _ruleForNext(),
     difficulty: difficultyForStep(step),
   );
+
+  /// Adds one [p] after it has been paid for.
+  void grant(PowerUp p) => powerUps[p] = (powerUps[p] ?? 0) + 1;
 
   /// Whether [p] can be used right now.
   bool canUse(PowerUp p) {

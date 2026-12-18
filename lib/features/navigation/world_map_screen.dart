@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/content_provider.dart';
+import '../../data/coin_wallet.dart';
+import '../../data/dev_flags.dart';
+import '../../data/coin_wallet.dart';
+import '../../data/dev_flags.dart';
 import '../../data/player_progress.dart';
 import '../../data/player_progress_provider.dart';
 import '../../theme/design_system.dart';
@@ -105,7 +109,9 @@ class _TracksBodyState extends State<_TracksBody> {
               if (byId[id] != null) byId[id]!,
           ],
           progress: progress,
-          unlocked: catalog.isUnlocked(realm, progress.levelStars),
+          unlocked:
+              DevFlags.unlockAll ||
+              catalog.isUnlocked(realm, progress.levelStars),
           clearFraction: catalog.clearProgress(realm, progress.levelStars),
           previousName: () {
             final i = catalog.realms.indexOf(realm);
@@ -215,9 +221,23 @@ class _TracksBodyState extends State<_TracksBody> {
           button: true,
           label: 'Game modes: daily challenge, endless, sprint and practice',
           child: GestureDetector(
-            onTap: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const ModeSelectScreen())),
+            onTap: () {
+              // Coins live in saved progress; refresh the screen on change.
+              final container = ProviderScope.containerOf(
+                context,
+                listen: false,
+              );
+              final wallet = ProgressCoinWallet(
+                container.read(persistenceProvider),
+                widget.progress.playerId,
+                onChanged: () => container.invalidate(playerProgressProvider),
+              );
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ModeSelectScreen(wallet: wallet),
+                ),
+              );
+            },
             child: GlassCard(
               borderRadius: AethericPulseDark.radiusCard,
               padding: const EdgeInsets.all(14),

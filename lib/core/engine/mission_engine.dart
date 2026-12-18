@@ -1,8 +1,7 @@
 import 'dart:math';
 
 /// Daily and weekly missions ported from iToosa (#83). Progress comes from
-/// finished game-mode runs; rewards are shown as completion for now because
-/// miToosa has no coin economy.
+/// finished game-mode runs; completing one pays coins once.
 enum MissionCategory {
   solvePuzzles,
   getStreak,
@@ -31,6 +30,8 @@ class Mission {
   final bool weekly;
 
   bool get isComplete => progress >= target;
+
+  int get coinReward => weekly ? 100 : 20;
 
   Mission copyWith({int? progress}) => Mission(
     id: id,

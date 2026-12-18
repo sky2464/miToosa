@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import '../../core/engine/game_mode_engine.dart';
 import '../../core/models/puzzle.dart';
 import '../../core/engine/mission_engine.dart';
+import '../../data/coin_wallet.dart';
 import '../../data/mission_store.dart';
 import '../../data/mode_scores.dart';
 import 'mode_play_screen.dart';
+import 'rewards_screen.dart';
 
 /// Lists the standalone play modes with personal bests.
 class ModeSelectScreen extends StatefulWidget {
-  const ModeSelectScreen({super.key});
+  const ModeSelectScreen({super.key, this.wallet});
+
+  final CoinWallet? wallet;
 
   @override
   State<ModeSelectScreen> createState() => _ModeSelectScreenState();
@@ -45,7 +49,11 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
     if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ModePlayScreen(mode: mode, practiceRule: rule),
+        builder: (_) => ModePlayScreen(
+          mode: mode,
+          practiceRule: rule,
+          wallet: widget.wallet,
+        ),
       ),
     );
     await _reload();
@@ -71,7 +79,21 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
   Widget build(BuildContext context) {
     final scores = _scores;
     return Scaffold(
-      appBar: AppBar(title: const Text('Game modes')),
+      appBar: AppBar(
+        title: const Text('Game modes'),
+        actions: [
+          if (widget.wallet != null)
+            IconButton(
+              tooltip: 'Rewards and store',
+              icon: const Icon(Icons.card_giftcard),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => RewardsScreen(wallet: widget.wallet!),
+                ),
+              ),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -91,7 +113,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                           : Icons.radio_button_unchecked,
                     ),
                     title: Text(m.weekly ? '${m.title} (weekly)' : m.title),
-                    subtitle: Text(m.description),
+                    subtitle: Text('${m.description} · ${m.coinReward} coins'),
                     trailing: Text('${m.progress}/${m.target}'),
                   ),
                 ),
