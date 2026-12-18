@@ -1,6 +1,6 @@
 # Spec: issue #85 — New puzzle types (rotation, rule discovery, analogy, trajectory, wave, pendulum)
 
-> Source: https://github.com/sky2464/mitoosa/issues/85 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/85 · Drafted 2026-12-17 · Status: ✅ Shipped in #96 as tracks 24–30
 
 
 
@@ -19,3 +19,11 @@
 **Open questions.** Which rule first? Do animated rules honor reduced-motion settings (`mitoosa_accessibility.dart`)? Recommendation: ship rotation and analogy first.
 
 **Size.** L overall, M per rule. Gated by BL-39 and BL-53.
+
+## Tasks
+
+- [x] Seven generators: rotationMatch, ruleDiscovery, analogyComplete, numberSequence, trajectoryPredict, wavePattern, pendulumSwing
+- [x] Tutorial entries and fingerprint fixture
+- [ ] Run an independent solvability validator and 1,000-seed test for each new rule (BL-39 standard)
+- [ ] Verify non-color cues (BL-47) and reduced-motion handling for the animated rules
+- [ ] Put the new levels through the BL-53 content review

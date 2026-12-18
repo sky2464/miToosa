@@ -1,6 +1,6 @@
 # Spec: issue #87 — Game Center and Google Play Games leaderboards
 
-> Source: https://github.com/sky2464/mitoosa/issues/87 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/87 · Drafted 2026-12-17 · Status: ⬜ Not started — needs platform setup
 
 
 
@@ -19,3 +19,13 @@
 **Open questions.** Does this replace or only precede BL-04 (`docs/archived/spec-BL-04.md` is the existing design)? Which score is ranked, weekly XP or best sprint? Android Play Games setup is a manual owner task. iToosa has no StoreKit or Game Center config to copy, so this is design only.
 
 **Size.** L. Blocked on BL-22 and BL-32.
+
+## Tasks
+
+- [ ] Decide: replace or precede BL-04, and which score is ranked (weekly XP or best sprint)
+- [ ] Create App Store Connect leaderboard IDs (BL-22, owner) and the Play Games project (owner)
+- [ ] Define `LeaderboardService` with a local implementation (today's behaviour)
+- [ ] Add the platform implementation (for example `games_services`) selected by `defaultTargetPlatform`
+- [ ] Keep `leaderboard_score_validator.dart` in front of every submit
+- [ ] Optional sign-in that never blocks play; update consent and privacy copy (BL-32)
+- [ ] Tests with fakes for both platforms

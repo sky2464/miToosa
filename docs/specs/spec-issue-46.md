@@ -1,6 +1,6 @@
 # Spec: issue #46 — BL-25: Physical iPhone TestFlight QA pass
 
-> Source: https://github.com/sky2464/mitoosa/issues/46 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/46 · Drafted 2026-12-17 · Status: 🟦 Todo — owner-run, blocked on a TestFlight build
 
 
 
@@ -19,3 +19,13 @@
 **Open questions.** Is a TestFlight build available yet (BL-22 task 6.4)? Fresh install only, or also an upgrade-path run? Default: fresh install only.
 
 **Size.** M, owner-executed. Blocked on a TestFlight build.
+
+## Tasks
+
+- [ ] Confirm a TestFlight build exists (BL-22 task 6.4); if not, record the blocker in `docs/RELEASE-GATES.md`
+- [ ] Copy `docs/qa/iphone-testflight-evidence-template.md` to `iphone-testflight-evidence-<date>.md`
+- [ ] Run steps 3.1–3.9 on a real iPhone, recording pass/fail and a screenshot for each
+- [ ] Run steps 4.1, 5.1 and 5.2 (Firebase DebugView with `FIREBASE_ENABLED=true`, offline play, force-quit persistence)
+- [ ] File one GitHub issue per failure
+- [ ] Close or explicitly defer the gate in `docs/RELEASE-GATES.md`, `docs/IPHONE-LAUNCH-READINESS.md` and `docs/Master-Plan.md`
+- [ ] Run `flutter test test/release/iphone_launch_readiness_test.dart`

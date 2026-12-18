@@ -1,6 +1,6 @@
 # Spec: issue #84 — Power-ups (shape hint, 50/50, time freeze, second chance)
 
-> Source: https://github.com/sky2464/mitoosa/issues/84 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/84 · Drafted 2026-12-17 · Status: 🟨 Partly shipped in #97/#98; hint and time-freeze polish open
 
 
 
@@ -19,3 +19,11 @@
 **Open questions.** How does this fit the PRODUCT-WEDGE rule that hearts stay session-level? Are coins earnable only in play, or also purchasable (BL-05)? Do not ship the purchase path before BL-05.
 
 **Size.** L. Depends on BL-41; monetization tie-in on BL-05.
+
+## Tasks
+
+- [x] 50/50, second chance and (sprint) time freeze, one free of each per run
+- [x] Extra power-ups buyable with coins
+- [ ] Shape hint power-up (extend `hint_button.dart`)
+- [ ] Offer power-ups in campaign levels (currently game modes only) once the PRODUCT-WEDGE hearts question is answered
+- [ ] Keep real-money power-up purchase out until BL-05

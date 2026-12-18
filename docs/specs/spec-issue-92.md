@@ -1,6 +1,6 @@
 # Spec: issue #92 — Hand-authored themed worlds with linear unlock
 
-> Source: https://github.com/sky2464/mitoosa/issues/92 · Drafted 2026-12-17 · Status: 🟦 Todo (draft, not reviewed)
+> Source: https://github.com/sky2464/mitoosa/issues/92 · Drafted 2026-12-17 · Status: 🟨 Shipped in #96 as 7 realms over 30 tracks; authored levels open
 
 
 
@@ -19,3 +19,11 @@
 **Open questions.** Do existing track icons (`track_*.png`) map to worlds or stay as categories? Who authors 120 levels, and what is the review step? Needs BL-53 and BL-46 first.
 
 **Size.** XL; split into schema and validation, one pilot world, then remaining worlds.
+
+## Tasks
+
+- [x] `assets/content/realms.json`, realm sections on the tracks screen, linear unlock after 3 levels in each previous track
+- [x] Existing players are never locked out; realm-complete dialog (#97)
+- [ ] Validate `realms.json` in `catalog_validator.dart` if not covered
+- [ ] Decide whether to author the originally proposed 8 worlds × 15 levels (needs BL-53 review)
+- [ ] Per-realm theme colors in the world map UI
