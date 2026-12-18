@@ -9,7 +9,15 @@ import '../theme/mitoosa_accessibility.dart';
 /// `ConfettiView`). Draws nothing when the user prefers reduced motion, and
 /// is excluded from semantics and hit-testing.
 class ConfettiBurst extends StatefulWidget {
-  const ConfettiBurst({super.key, this.particleCount = 48, this.seed});
+  const ConfettiBurst({
+    super.key,
+    this.particleCount = 48,
+    this.seed,
+    this.colors,
+  });
+
+  /// Palette override (cosmetics); the shape colours when null.
+  final List<Color>? colors;
 
   final int particleCount;
 
@@ -32,7 +40,12 @@ class _ConfettiBurstState extends State<ConfettiBurst>
   void initState() {
     super.initState();
     final rng = Random(widget.seed);
-    _pieces = List.generate(widget.particleCount, (_) => _Piece.random(rng));
+    final colors =
+        widget.colors ?? [for (final c in ShapeColor.values) c.value];
+    _pieces = List.generate(
+      widget.particleCount,
+      (_) => _Piece.random(rng, colors),
+    );
   }
 
   @override
@@ -80,13 +93,13 @@ class _Piece {
     this.color,
   );
 
-  factory _Piece.random(Random r) => _Piece(
+  factory _Piece.random(Random r, List<Color> colors) => _Piece(
     r.nextDouble(),
     -r.nextDouble() * 0.3,
     6 + r.nextDouble() * 6,
     r.nextDouble() * 2 * pi,
     r.nextDouble() * 2 - 1,
-    ShapeColor.values[r.nextInt(ShapeColor.values.length)].value,
+    colors[r.nextInt(colors.length)],
   );
 
   final double x;
