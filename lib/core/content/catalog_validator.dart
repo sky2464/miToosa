@@ -1,5 +1,4 @@
 import 'package:mitoosa/core/content_provider.dart';
-import 'package:mitoosa/core/content/realm_catalog.dart';
 
 /// Approved catalog categories for shipped puzzle tracks.
 class TrackCategory {

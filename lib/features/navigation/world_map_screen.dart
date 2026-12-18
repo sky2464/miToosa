@@ -13,7 +13,6 @@ import '../../theme/design_tokens.dart';
 import '../../widgets/featured_track.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/kinetic_progress_bar.dart';
-import '../../widgets/primary_button.dart';
 import '../../widgets/start_session_button.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/stat_pill.dart';

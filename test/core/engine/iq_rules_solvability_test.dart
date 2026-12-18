@@ -77,11 +77,8 @@ String _solve(Puzzle p) {
       final d = [for (var i = 1; i < seq.length; i++) seq[i] - seq[i - 1]];
       final nexts = <int>{};
       if (d.toSet().length == 1) nexts.add(seq.last + d.first); // arithmetic
-      if (seq.every((v) => v > 0) &&
-          [
-                for (var i = 1; i < seq.length; i++) seq[i] / seq[i - 1],
-              ].toSet().length ==
-              1) {
+      final ratios = {for (var i = 1; i < seq.length; i++) seq[i] / seq[i - 1]};
+      if (seq.every((v) => v > 0) && ratios.length == 1) {
         nexts.add((seq.last * (seq[1] / seq[0])).round()); // geometric
       }
       final roots = seq.map((v) => sqrt(v)).toList();
