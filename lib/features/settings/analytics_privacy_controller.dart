@@ -41,7 +41,11 @@ final privacyPreferencesRepositoryProvider =
 final analyticsConsentServiceProvider = Provider<AnalyticsConsentService>((
   ref,
 ) {
-  return AnalyticsConsentService(FirebaseAnalyticsConsentAdapter());
+  return AnalyticsConsentService(
+    kFirebaseEnabled
+        ? FirebaseAnalyticsConsentAdapter()
+        : NoopAnalyticsConsentAdapter(),
+  );
 });
 
 final crashDiagnosticsServiceProvider = Provider<CrashDiagnosticsService?>((
