@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Lighter home** — daily XP goal, seven-day activity strip, "Continue" shortcut to the next track, and quick mode tiles on the Tracks tab
+- **Lighter home** — daily XP goal, seven-day activity strip, "Continue" shortcut to the next track, and quick mode tiles, a level and XP card, and a per-skill breakdown with strongest and focus-on on the Tracks tab
 
 ### Changed
 - **Calmer look** — flat cards (no backdrop blur), solid bottom bar and header, animated star field removed from the shell; the placeholder accuracy and reaction-time card is gone

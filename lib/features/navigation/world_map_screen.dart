@@ -162,6 +162,8 @@ class _TracksBodyState extends State<_TracksBody> {
         AethericPulseDark.spaceXl + 80,
       ),
       children: [
+        LevelCard(progress: progress),
+        const SizedBox(height: 12),
         // AC-001: Daily Spark hero
         _DailySparkHero(
           gamesComplete: gamesInSession,
@@ -253,9 +255,6 @@ class _TracksBodyState extends State<_TracksBody> {
           ),
           const SizedBox(height: 12),
         ],
-        DailyGoalCard(progress: progress, now: now),
-        const SizedBox(height: 12),
-        WeekStrip(progress: progress, now: now),
         const SizedBox(height: 16),
         // AC-002: Filter chips
         _FilterChips(
@@ -304,6 +303,12 @@ class _TracksBodyState extends State<_TracksBody> {
                   .toList(),
             ),
         ],
+        const SizedBox(height: 16),
+        DailyGoalCard(progress: progress, now: now),
+        const SizedBox(height: 12),
+        WeekStrip(progress: progress, now: now),
+        const SizedBox(height: 12),
+        SkillBreakdownCard(progress: progress, tracks: widget.tracks),
       ],
     );
   }

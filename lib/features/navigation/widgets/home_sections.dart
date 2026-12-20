@@ -384,3 +384,177 @@ class SectionTitle extends StatelessWidget {
     );
   }
 }
+
+/// Share of levels cleared per track category (0.0 to 1.0), only for
+/// categories that have tracks.
+Map<String, double> skillBreakdown(
+  PlayerProgress progress,
+  List<TrackDefinition> tracks,
+) {
+  final done = <String, int>{};
+  final total = <String, int>{};
+  for (final t in tracks) {
+    final c = t.category.toLowerCase();
+    done[c] = (done[c] ?? 0) + completedLevels(progress, t);
+    total[c] = (total[c] ?? 0) + t.targetLevelCount;
+  }
+  return {
+    for (final c in total.keys)
+      if (total[c]! > 0) c: ((done[c] ?? 0) / total[c]!).clamp(0.0, 1.0),
+  };
+}
+
+/// Player level with XP bar, stars earned and levels solved.
+class LevelCard extends StatelessWidget {
+  const LevelCard({super.key, required this.progress});
+
+  final PlayerProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = APTheme.of(context);
+    final level = progress.totalXP ~/ 1000 + 1;
+    final levelXp = progress.totalXP % 1000;
+    final stars = progress.levelStars.values.fold<int>(0, (a, b) => a + b);
+    final solved = progress.levelStars.values.where((v) => v > 0).length;
+    return Semantics(
+      container: true,
+      label:
+          'Level $level, $levelXp of 1000 XP. $stars stars earned, $solved solved.',
+      child: ExcludeSemantics(
+        child: SoftCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Level $level', style: theme.headlineMd()),
+                  ),
+                  Flexible(
+                    child: Text(
+                      '$levelXp / 1000 XP',
+                      style: theme.label(color: theme.fgMuted),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              KineticProgressBar(value: levelXp / 1000, height: 6),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 16,
+                runSpacing: 6,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: EdgeInsets.only(right: 6),
+                            child: Icon(Icons.star, size: 18, color: AP.amber),
+                          ),
+                        ),
+                        TextSpan(text: '$stars stars earned'),
+                      ],
+                    ),
+                    style: theme.label(color: AP.amber),
+                  ),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: EdgeInsets.only(right: 6),
+                            child: Icon(
+                              Icons.check_circle,
+                              size: 18,
+                              color: AP.emerald,
+                            ),
+                          ),
+                        ),
+                        TextSpan(text: '$solved solved'),
+                      ],
+                    ),
+                    style: theme.label(color: AP.emerald),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Per-skill completion bars with strongest and focus-on summary. Hidden
+/// until the player has cleared at least one level.
+class SkillBreakdownCard extends StatelessWidget {
+  const SkillBreakdownCard({
+    super.key,
+    required this.progress,
+    required this.tracks,
+  });
+
+  final PlayerProgress progress;
+  final List<TrackDefinition> tracks;
+
+  static String _title(String c) =>
+      c.isEmpty ? c : c[0].toUpperCase() + c.substring(1);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = APTheme.of(context);
+    final data = skillBreakdown(progress, tracks);
+    if (data.length < 2 || data.values.every((v) => v == 0)) {
+      return const SizedBox.shrink();
+    }
+    final entries = data.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final strongest = entries.first;
+    final focus = entries.last;
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Skills', style: theme.headlineMd()),
+          const SizedBox(height: 4),
+          Text(
+            'Strongest: ${_title(strongest.key)} · Focus on: ${_title(focus.key)}',
+            style: theme.label(color: theme.fgMuted),
+          ),
+          const SizedBox(height: 12),
+          for (final e in entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 76,
+                    child: Text(
+                      _title(e.key),
+                      style: theme.label(color: theme.fg),
+                    ),
+                  ),
+                  Expanded(
+                    child: KineticProgressBar(value: e.value, height: 6),
+                  ),
+                  SizedBox(
+                    width: 44,
+                    child: Text(
+                      '${(e.value * 100).round()}%',
+                      textAlign: TextAlign.end,
+                      style: theme.label(color: theme.fgMuted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

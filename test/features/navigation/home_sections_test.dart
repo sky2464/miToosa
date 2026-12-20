@@ -77,6 +77,31 @@ void main() {
     });
   });
 
+  test('skillBreakdown averages cleared levels per category', () {
+    final tracks = [
+      TrackDefinition(
+        id: 'a',
+        name: 'a',
+        subtitle: '',
+        rule: PuzzleRule.values.first,
+        category: 'Memory',
+        targetLevelCount: 4,
+      ),
+      TrackDefinition(
+        id: 'b',
+        name: 'b',
+        subtitle: '',
+        rule: PuzzleRule.values.first,
+        category: 'logic',
+        targetLevelCount: 4,
+      ),
+    ];
+    final p = PlayerProgress(playerId: 'p', levelStars: {'a_1': 3, 'a_2': 1});
+    final data = skillBreakdown(p, tracks);
+    expect(data['memory'], 0.5);
+    expect(data['logic'], 0.0);
+  });
+
   testWidgets('goal card and week strip render without overflow', (
     tester,
   ) async {
