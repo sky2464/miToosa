@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../data/coin_wallet.dart';
+import '../../core/engine/league_engine.dart';
 import '../../data/cosmetics_store.dart';
+import '../../data/league_store.dart';
 import '../../data/season_store.dart';
 
 /// Season reward track and the coin store.
@@ -18,6 +20,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
   CosmeticsStore? _cosmetics;
   int _coins = 0;
   int _xp = 0;
+  LeagueStore? _league;
 
   @override
   void initState() {
@@ -29,10 +32,13 @@ class _RewardsScreenState extends State<RewardsScreen> {
     final season = await SeasonStore.load();
     final cosmetics = await CosmeticsStore.load();
     final xp = await season.xp();
+    final league = await LeagueStore.load();
+    await league.roll();
     final coins = await widget.wallet.balance();
     if (!mounted) return;
     setState(() {
       _season = season;
+      _league = league;
       _cosmetics = cosmetics;
       _xp = xp;
       _coins = coins;
@@ -105,8 +111,39 @@ class _RewardsScreenState extends State<RewardsScreen> {
                             ),
                           ),
                   ),
+                if (_league != null) ...[
+                  const SizedBox(height: 16),
+                  ..._leagueSection(titles),
+                ],
               ],
             ),
     );
+  }
+
+  List<Widget> _leagueSection(TextStyle? titles) {
+    final league = _league!;
+    final tier = league.tier;
+    final week = LeagueEngine.weekId(DateTime.now());
+    final rows = LeagueEngine.standings(tier, week, league.weeklyXp);
+    final name = tier.name[0].toUpperCase() + tier.name.substring(1);
+    return [
+      Text('$name league · ${league.weeklyXp} XP this week', style: titles),
+      Text(
+        'Top ${LeagueEngine.promoteCount} move up, bottom '
+        '${LeagueEngine.demoteCount} move down at week end.',
+      ),
+      for (var i = 0; i < rows.length; i++)
+        ListTile(
+          dense: true,
+          leading: Text('${i + 1}'),
+          title: Text(
+            rows[i].name,
+            style: rows[i].isPlayer
+                ? const TextStyle(fontWeight: FontWeight.bold)
+                : null,
+          ),
+          trailing: Text('${rows[i].xp} XP'),
+        ),
+    ];
   }
 }

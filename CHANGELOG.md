@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Game-mode hardening** — missions pay once per id even if the clock moves back, endless and sprint cost one free game, spoiler-free daily share text, pure adaptive-difficulty engine, BL-43 mode and mission events (BL-56)
 - **Content checks** — independent solvability validator for the seven iToosa rules over 1,000 seeds, `realms.json` validator, dev unlock ignored in release and never saved or rewarded (BL-57)
+- **Weekly leagues** — six tiers, local bot ladder, promotion and demotion at week end (#88)
 - **Launch checks** — reminder opt-in tests, privacy docs and in-app copy for local notifications, Start session button tests (BL-59)
 
 ### Fixed
