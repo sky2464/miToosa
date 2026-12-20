@@ -42,6 +42,20 @@ class FirebaseAnalyticsConsentAdapter implements AnalyticsConsentAdapter {
   }
 }
 
+/// Used when Firebase is disabled: there is no analytics SDK to configure.
+class NoopAnalyticsConsentAdapter implements AnalyticsConsentAdapter {
+  @override
+  Future<void> setConsent({
+    required bool analyticsStorageConsentGranted,
+    required bool adStorageConsentGranted,
+    required bool adUserDataConsentGranted,
+    required bool adPersonalizationSignalsConsentGranted,
+  }) async {}
+
+  @override
+  Future<void> setAnalyticsCollectionEnabled(bool enabled) async {}
+}
+
 /// Applies analytics preference with ad-related consent permanently denied.
 class AnalyticsConsentService {
   AnalyticsConsentService(this._adapter);

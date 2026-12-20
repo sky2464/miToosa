@@ -66,7 +66,11 @@ class PlatformSecureStorage implements SecureStorage {
   /// two values that share a length from sharing a keystream).
   static const String _kKeystreamSuffix = '|stream';
 
-  final FlutterSecureStorage _secure = const FlutterSecureStorage();
+  // The login keychain works without a signing entitlement. The data protection
+  // keychain fails with -34018 in locally signed macOS builds.
+  final FlutterSecureStorage _secure = const FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
 
   /// Cached per-install salt for the lifetime of this isolate.
   List<int>? _saltCache;
