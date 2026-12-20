@@ -58,8 +58,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
     final result = restore
         ? await _billing.restore()
         : await _billing.buyPremium();
-    if (result == BillingResult.purchased ||
-        result == BillingResult.restored) {
+    if (result == BillingResult.purchased || result == BillingResult.restored) {
       await _season!.setPremium(true);
     }
     if (!mounted) return;
