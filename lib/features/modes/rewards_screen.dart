@@ -78,8 +78,6 @@ class _RewardsScreenState extends State<RewardsScreen> {
               children: [
                 Text('🪙 $_coins coins', style: titles),
                 const SizedBox(height: 16),
-                if (_league != null) ..._leagueSection(titles),
-                const SizedBox(height: 16),
                 Text('Season track · $_xp XP this month', style: titles),
                 for (var t = 1; t <= SeasonStore.tierCount; t++)
                   ListTile(
@@ -113,6 +111,10 @@ class _RewardsScreenState extends State<RewardsScreen> {
                             ),
                           ),
                   ),
+                if (_league != null) ...[
+                  const SizedBox(height: 16),
+                  ..._leagueSection(titles),
+                ],
               ],
             ),
     );
