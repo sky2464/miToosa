@@ -11,7 +11,7 @@ void main() {
     expect(LeagueEngine.weekId(DateTime(2026, 12, 14)), week);
   });
 
-  test('huge XP promotes, zero XP in Bronze stays, zero XP in Gold demotes', () {
+  test('huge XP promotes, zero XP stays in Bronze and demotes in Gold', () {
     expect(
       LeagueEngine.outcome(LeagueTier.bronze, week, 999999),
       LeagueOutcome.promoted,

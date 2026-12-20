@@ -27,10 +27,7 @@ class LeagueStore {
     LeagueOutcome? result;
     if (stored != null) {
       result = LeagueEngine.outcome(tier, stored, weeklyXp);
-      await _prefs.setInt(
-        'league_tier',
-        LeagueEngine.next(tier, result).index,
-      );
+      await _prefs.setInt('league_tier', LeagueEngine.next(tier, result).index);
     }
     await _prefs.setString('league_week', week);
     await _prefs.setInt('league_xp', 0);
