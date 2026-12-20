@@ -77,6 +77,8 @@ void main() {
       await tester.pumpAndSettle();
       await _scrollToPrivacy(tester);
 
+      await tester.ensureVisible(find.text(kPrivacyPolicyLinkLabel));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(kPrivacyPolicyLinkLabel));
       await tester.pumpAndSettle();
 

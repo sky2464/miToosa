@@ -6,6 +6,7 @@ import '../features/auth/auth_provider.dart';
 import '../features/auth/login_screen.dart';
 import '../features/main_app/main_app_shell.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../widgets/brand_mark.dart';
 
 /// Declarative root destination from authentication and persisted progress.
 class RootAppRouter extends ConsumerWidget {
@@ -66,8 +67,20 @@ class AppStartupLoading extends StatelessWidget {
       body: Center(
         child: Semantics(
           label: 'Loading',
-          child: CircularProgressIndicator(
-            color: Theme.of(context).colorScheme.primary,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const BrandMark(size: 112),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
           ),
         ),
       ),

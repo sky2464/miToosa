@@ -5,6 +5,8 @@ import '../../data/player_progress_provider.dart';
 import '../../theme/design_system.dart';
 import '../../widgets/kinetic_background.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/brand_mark.dart';
+import '../../core/visual_effects_service.dart';
 import 'auth_provider.dart';
 import 'recovery_controller.dart';
 
@@ -51,7 +53,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   void _syncDecorativeMotion() {
     if (!mounted) return;
-    if (MiToosaAccessibility.prefersReducedMotion(context)) {
+    if (MiToosaAccessibility.prefersReducedMotion(context) ||
+        !VisualEffectsService().enabled) {
       _pulseController.stop();
       _floatController.stop();
     } else {
@@ -135,24 +138,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 },
                 child: ScaleTransition(
                   scale: _pulseAnim,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.3),
-                        width: 2,
-                      ),
-                      boxShadow: AethericPulseDark.blueGlow,
-                    ),
-                    child: const Icon(
-                      Icons.hub_rounded,
-                      size: 64,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: const BrandMark(size: 132),
                 ),
               ),
               const SizedBox(height: AethericPulseDark.spaceLg),

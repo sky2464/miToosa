@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
+import '../core/visual_effects_service.dart';
 import '../theme/design_system.dart';
 import '../theme/design_tokens.dart';
 
@@ -26,6 +27,7 @@ class _AtmosphereState extends State<Atmosphere> with TickerProviderStateMixin {
       vsync: this,
       duration: const Duration(seconds: 22),
     );
+    VisualEffectsService().listenable.addListener(_syncMotionPreference);
   }
 
   @override
@@ -36,7 +38,8 @@ class _AtmosphereState extends State<Atmosphere> with TickerProviderStateMixin {
 
   void _syncMotionPreference() {
     if (!mounted) return;
-    if (MiToosaAccessibility.prefersReducedMotion(context)) {
+    if (MiToosaAccessibility.prefersReducedMotion(context) ||
+        !VisualEffectsService().enabled) {
       _ctrl.stop();
       _ctrl.value = 0;
     } else if (!_ctrl.isAnimating) {
@@ -46,6 +49,7 @@ class _AtmosphereState extends State<Atmosphere> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    VisualEffectsService().listenable.removeListener(_syncMotionPreference);
     _ctrl.dispose();
     super.dispose();
   }

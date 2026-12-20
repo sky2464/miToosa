@@ -61,6 +61,7 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
   bool _soundEffectsEnabled = true;
   bool _musicEnabled = true;
   bool _hapticsEnabled = true;
+  bool _visualEffectsEnabled = true;
   bool _analyticsEnabled = true;
   bool _analyticsUpdating = false;
 
@@ -80,6 +81,7 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
       _soundEffectsEnabled = prefs.soundEnabled;
       _musicEnabled = prefs.musicEnabled;
       _hapticsEnabled = prefs.hapticsEnabled;
+      _visualEffectsEnabled = prefs.visualEffectsEnabled;
     });
   }
 
@@ -224,6 +226,23 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
                         .setHapticsEnabled(v);
                     if (!mounted) return;
                     setState(() => _hapticsEnabled = v);
+                  },
+                ),
+              ),
+              const Divider(height: 1, color: AethericPulseDark.glassBorder),
+              SettingsRow(
+                icon: const Icon(Icons.auto_awesome_outlined),
+                title: 'Visual Effects',
+                subtitle: 'Animated backgrounds and glow',
+                trailing: ToggleSwitch(
+                  semanticsLabel: 'Visual Effects',
+                  value: _visualEffectsEnabled,
+                  onChanged: (v) async {
+                    await ref
+                        .read(audioPreferencesControllerProvider)
+                        .setVisualEffectsEnabled(v);
+                    if (!mounted) return;
+                    setState(() => _visualEffectsEnabled = v);
                   },
                 ),
               ),

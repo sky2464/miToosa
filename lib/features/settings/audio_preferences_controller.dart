@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/audio_service.dart';
 import '../../core/haptics_service.dart';
 import '../../core/music_service.dart';
+import '../../core/visual_effects_service.dart';
 import '../../data/audio_preferences_repository.dart';
 
 /// Orchestrates persisted Sound FX / Music / Haptics preferences and applies
@@ -22,6 +23,7 @@ class AudioPreferencesController {
     AudioService().enabled = prefs.soundEnabled;
     MusicService().enabled = prefs.musicEnabled;
     HapticsService().enabled = prefs.hapticsEnabled;
+    VisualEffectsService().enabled = prefs.visualEffectsEnabled;
     return prefs;
   }
 
@@ -38,6 +40,11 @@ class AudioPreferencesController {
   Future<void> setHapticsEnabled(bool enabled) async {
     await _preferences.setHapticsEnabled(enabled);
     HapticsService().enabled = enabled;
+  }
+
+  Future<void> setVisualEffectsEnabled(bool enabled) async {
+    await _preferences.setVisualEffectsEnabled(enabled);
+    VisualEffectsService().enabled = enabled;
   }
 }
 
