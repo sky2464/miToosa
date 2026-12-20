@@ -30,6 +30,8 @@ abstract class IAudioPreferencesRepository {
   Future<void> setMusicEnabled(bool enabled);
 
   Future<void> setHapticsEnabled(bool enabled);
+
+  Future<void> setVisualEffectsEnabled(bool enabled);
 }
 
 class AudioPreferences {
@@ -37,11 +39,13 @@ class AudioPreferences {
     required this.soundEnabled,
     required this.musicEnabled,
     required this.hapticsEnabled,
+    this.visualEffectsEnabled = true,
   });
 
   final bool soundEnabled;
   final bool musicEnabled;
   final bool hapticsEnabled;
+  final bool visualEffectsEnabled;
 }
 
 class SharedPreferencesAudioPreferencesRepository
@@ -51,6 +55,7 @@ class SharedPreferencesAudioPreferencesRepository
   static const soundEnabledKey = 'audio_sound_enabled';
   static const musicEnabledKey = 'audio_music_enabled';
   static const hapticsEnabledKey = 'audio_haptics_enabled';
+  static const visualEffectsEnabledKey = 'visual_effects_enabled';
 
   final SharedPreferences _prefs;
 
@@ -65,6 +70,7 @@ class SharedPreferencesAudioPreferencesRepository
       soundEnabled: _prefs.getBool(soundEnabledKey) ?? true,
       musicEnabled: _prefs.getBool(musicEnabledKey) ?? true,
       hapticsEnabled: _prefs.getBool(hapticsEnabledKey) ?? true,
+      visualEffectsEnabled: _prefs.getBool(visualEffectsEnabledKey) ?? true,
     );
   }
 
@@ -81,6 +87,11 @@ class SharedPreferencesAudioPreferencesRepository
   @override
   Future<void> setHapticsEnabled(bool enabled) async {
     await _prefs.setBool(hapticsEnabledKey, enabled);
+  }
+
+  @override
+  Future<void> setVisualEffectsEnabled(bool enabled) async {
+    await _prefs.setBool(visualEffectsEnabledKey, enabled);
   }
 }
 
@@ -101,6 +112,7 @@ class FakeAudioPreferencesRepository implements IAudioPreferencesRepository {
       soundEnabled: enabled,
       musicEnabled: stored.musicEnabled,
       hapticsEnabled: stored.hapticsEnabled,
+      visualEffectsEnabled: stored.visualEffectsEnabled,
     );
   }
 
@@ -110,6 +122,7 @@ class FakeAudioPreferencesRepository implements IAudioPreferencesRepository {
       soundEnabled: stored.soundEnabled,
       musicEnabled: enabled,
       hapticsEnabled: stored.hapticsEnabled,
+      visualEffectsEnabled: stored.visualEffectsEnabled,
     );
   }
 
@@ -119,6 +132,17 @@ class FakeAudioPreferencesRepository implements IAudioPreferencesRepository {
       soundEnabled: stored.soundEnabled,
       musicEnabled: stored.musicEnabled,
       hapticsEnabled: enabled,
+      visualEffectsEnabled: stored.visualEffectsEnabled,
+    );
+  }
+
+  @override
+  Future<void> setVisualEffectsEnabled(bool enabled) async {
+    stored = AudioPreferences(
+      soundEnabled: stored.soundEnabled,
+      musicEnabled: stored.musicEnabled,
+      hapticsEnabled: stored.hapticsEnabled,
+      visualEffectsEnabled: enabled,
     );
   }
 }

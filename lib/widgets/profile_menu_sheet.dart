@@ -61,7 +61,7 @@ Future<void> showProfileMenuSheet(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            progress.playerId.toUpperCase(),
+                            'Pilot ${_shortId(progress.playerId)}',
                             style: theme.headlineMd(),
                           ),
                           const SizedBox(height: 4),
@@ -86,4 +86,10 @@ Future<void> showProfileMenuSheet(
       );
     },
   );
+}
+
+/// Friendly short tag from the device-local player id (never the full UUID).
+String _shortId(String playerId) {
+  final compact = playerId.replaceAll('-', '').toUpperCase();
+  return compact.length <= 4 ? compact : compact.substring(0, 4);
 }

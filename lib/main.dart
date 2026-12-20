@@ -15,6 +15,7 @@ import 'core/audio_service.dart';
 import 'core/content_provider.dart';
 import 'core/haptics_service.dart';
 import 'core/music_service.dart';
+import 'core/visual_effects_service.dart';
 import 'data/telemetry_provider.dart';
 import 'core/analytics_consent_service.dart';
 import 'core/crash_diagnostics_service.dart';
@@ -43,6 +44,7 @@ void main() async {
   AudioService().enabled = audioPrefs.soundEnabled;
   MusicService().enabled = audioPrefs.musicEnabled;
   HapticsService().enabled = audioPrefs.hapticsEnabled;
+  VisualEffectsService().enabled = audioPrefs.visualEffectsEnabled;
 
   final crashReporter = kFirebaseEnabled
       ? FirebaseCrashReporter(FirebaseCrashlytics.instance)
