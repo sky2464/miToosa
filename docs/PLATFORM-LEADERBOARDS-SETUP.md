@@ -25,3 +25,6 @@ The code is in place but off by default. To turn it on:
   (`REPLACE_ME_PLAY_GAMES_LEADERBOARD_ID`). Change the iOS ID there if you used another.
 - Build with `--dart-define=PLATFORM_LEADERBOARDS=true`.
 - Scores are validated and the existing leaderboard opt-out is respected before submit.
+
+## Notes
+- This branch includes the weekly leagues work from #112 and the LeaderboardService seam.
