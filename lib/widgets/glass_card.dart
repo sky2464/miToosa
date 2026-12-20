@@ -1,11 +1,10 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../theme/design_system.dart';
 import '../theme/design_tokens.dart';
 
-/// Aetheric Pulse glass card — theme-aware fill, blur, border, and shadows.
+/// Aetheric Pulse card — theme-aware flat fill, hairline border, soft shadow.
+/// No backdrop blur: it keeps screens light and fast.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final double borderRadius;
@@ -30,18 +29,15 @@ class GlassCard extends StatelessWidget {
         (neonGlow ? AethericPulseDark.blueGlow : theme.cardShadows);
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: theme.glassFill,
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(color: theme.glassBorder, width: 1),
-            boxShadow: shadows,
-          ),
-          child: child,
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: theme.glassFill,
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: Border.all(color: theme.glassBorder, width: 1),
+          boxShadow: shadows,
         ),
+        child: child,
       ),
     );
   }

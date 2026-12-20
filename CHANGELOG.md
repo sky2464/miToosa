@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Lighter home** — daily XP goal, seven-day activity strip, "Continue" shortcut to the next track, and quick mode tiles, a level and XP card, and a per-skill breakdown with strongest and focus-on on the Tracks tab
+
+### Changed
+- **Calmer look** — flat cards (no backdrop blur), solid bottom bar and header, animated star field removed from the shell; the placeholder accuracy and reaction-time card is gone
+
+### Added (earlier)
 - **Header menus** — profile and credits bottom sheets wired from app header (S2-05)
 - **Interactive tutorials** — per-track how-to content with interactive demo panel; first visit to a track opens the tutorial, gameplay keeps objective strip and help reopen (BL-24, #47)
 - **Daily rewards & engagement** — daily rewards, streak calendar, and achievements reachable from Progress and idle-shell prompts (BL-35, #35)
