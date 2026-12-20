@@ -8,6 +8,7 @@ import '../../core/engine/mode_analytics.dart';
 import '../../core/models/puzzle.dart';
 import '../../data/coin_wallet.dart';
 import '../../data/cosmetics_store.dart';
+import '../../data/league_store.dart';
 import '../../data/season_store.dart';
 import '../../core/engine/mission_engine.dart';
 import '../../data/mission_store.dart';
@@ -123,6 +124,7 @@ class _ModePlayScreenState extends State<ModePlayScreen> {
     );
     if (widget.mode != GameMode.practice) {
       await (await SeasonStore.load()).addXp(sess.score);
+      await (await LeagueStore.load()).addXp(sess.score);
     }
     final palette = (await CosmeticsStore.load()).equipped.colors;
     if (mounted) {
