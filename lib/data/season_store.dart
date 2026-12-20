@@ -12,6 +12,9 @@ class SeasonStore {
 
   static int rewardForTier(int tier) => 20 * tier;
 
+  /// Premium track pays double the free reward for the same tier.
+  static int premiumRewardForTier(int tier) => 2 * rewardForTier(tier);
+
   static Future<SeasonStore> load() async =>
       SeasonStore(await SharedPreferences.getInstance());
 
@@ -24,6 +27,35 @@ class SeasonStore {
     await _prefs.setString('season_id', id);
     await _prefs.setInt('season_xp', 0);
     await _prefs.setStringList('season_claimed', const []);
+    await _prefs.setStringList('season_premium_claimed', const []);
+  }
+
+  /// Premium is a one-time purchase that outlives seasons.
+  bool get isPremium => _prefs.getBool('season_premium') ?? false;
+
+  Future<void> setPremium(bool value) =>
+      _prefs.setBool('season_premium', value);
+
+  Set<int> get premiumClaimed => {
+    for (final s
+        in _prefs.getStringList('season_premium_claimed') ?? const <String>[])
+      int.parse(s),
+  };
+
+  /// Premium coins for [tier], or 0 when not premium, not earned or claimed.
+  Future<int> claimPremium(int tier, {DateTime? now}) async {
+    final earned = await xp(now: now) >= tier * xpPerTier;
+    if (!isPremium ||
+        tier < 1 ||
+        tier > tierCount ||
+        !earned ||
+        premiumClaimed.contains(tier)) {
+      return 0;
+    }
+    await _prefs.setStringList('season_premium_claimed', [
+      for (final t in {...premiumClaimed, tier}) '$t',
+    ]);
+    return premiumRewardForTier(tier);
   }
 
   Future<int> xp({DateTime? now}) async {

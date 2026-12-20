@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../data/billing_config.dart';
+import '../../data/billing_service.dart';
 import '../../data/coin_wallet.dart';
 import '../../data/cosmetics_store.dart';
 import '../../data/season_store.dart';
@@ -18,6 +20,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
   CosmeticsStore? _cosmetics;
   int _coins = 0;
   int _xp = 0;
+  final BillingService _billing = buildBillingService();
 
   @override
   void initState() {
@@ -42,6 +45,29 @@ class _RewardsScreenState extends State<RewardsScreen> {
   Future<void> _claim(int tier) async {
     final coins = await _season!.claim(tier);
     if (coins > 0) await widget.wallet.add(coins);
+    await _reload();
+  }
+
+  Future<void> _claimPremium(int tier) async {
+    final coins = await _season!.claimPremium(tier);
+    if (coins > 0) await widget.wallet.add(coins);
+    await _reload();
+  }
+
+  Future<void> _unlockPremium({bool restore = false}) async {
+    final result = restore
+        ? await _billing.restore()
+        : await _billing.buyPremium();
+    if (result == BillingResult.purchased ||
+        result == BillingResult.restored) {
+      await _season!.setPremium(true);
+    }
+    if (!mounted) return;
+    if (result == BillingResult.unavailable || result == BillingResult.error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Purchase is not available right now.')),
+      );
+    }
     await _reload();
   }
 
@@ -86,6 +112,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                             child: const Text('Claim'),
                           ),
                   ),
+                if (kPaidSeasonEnabled) ..._premiumSection(season, titles),
                 const SizedBox(height: 16),
                 Text('Store', style: titles),
                 for (final c in CosmeticsStore.catalogue)
@@ -108,5 +135,40 @@ class _RewardsScreenState extends State<RewardsScreen> {
               ],
             ),
     );
+  }
+
+  List<Widget> _premiumSection(SeasonStore season, TextStyle? titles) {
+    return [
+      const SizedBox(height: 16),
+      Text('Premium track', style: titles),
+      if (!season.isPremium) ...[
+        const Text('Double coins on every tier. Free play is never gated.'),
+        Row(
+          children: [
+            FilledButton(
+              onPressed: _unlockPremium,
+              child: const Text('Unlock premium'),
+            ),
+            TextButton(
+              onPressed: () => _unlockPremium(restore: true),
+              child: const Text('Restore purchase'),
+            ),
+          ],
+        ),
+      ] else
+        for (var t = 1; t <= SeasonStore.tierCount; t++)
+          ListTile(
+            title: Text('Premium tier $t'),
+            subtitle: Text('${SeasonStore.premiumRewardForTier(t)} coins'),
+            trailing: season.premiumClaimed.contains(t)
+                ? const Icon(Icons.check_circle)
+                : TextButton(
+                    onPressed: _xp >= t * SeasonStore.xpPerTier
+                        ? () => _claimPremium(t)
+                        : null,
+                    child: const Text('Claim'),
+                  ),
+          ),
+    ];
   }
 }
