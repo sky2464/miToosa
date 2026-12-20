@@ -12,7 +12,6 @@ import '../../theme/design_system.dart';
 import '../../theme/design_tokens.dart';
 import '../../widgets/featured_track.dart';
 import '../../widgets/glass_card.dart';
-import '../../widgets/kinetic_progress_bar.dart';
 import '../../widgets/start_session_button.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/stat_pill.dart';
@@ -23,6 +22,7 @@ import '../../widgets/pulse_glow.dart';
 import '../../widgets/realm_complete_dialog.dart';
 import '../modes/mode_select_screen.dart';
 import 'track_detail_screen.dart';
+import 'widgets/home_sections.dart';
 
 // ─── Tracks screen — Aetheric Pulse "Daily Training" dashboard ────────────────
 
@@ -142,6 +142,12 @@ class _TracksBodyState extends State<_TracksBody> {
     final gamesPlayed = (25 - progress.freeGamesRemaining).clamp(0, 25);
     final gamesInSession = gamesPlayed.clamp(0, 5);
 
+    final now = DateTime.now();
+    // Shortcut card only on the realm view; the filtered view already leads
+    // with a featured track.
+    final recommended = ContentProvider().realms.realms.isNotEmpty
+        ? recommendedTrack(progress, widget.tracks)
+        : null;
     final filtered = _filtered;
     final featured = filtered.isNotEmpty ? filtered.first : null;
     final rest = filtered.length > 1
@@ -169,114 +175,87 @@ class _TracksBodyState extends State<_TracksBody> {
         ),
         const SizedBox(height: 14),
         // Aetheric Pulse stat strip — real player metrics from PlayerProgress.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            children: [
-              Semantics(
-                label:
-                    'Daily streak: ${progress.streakCount} ${progress.streakCount == 1 ? 'day' : 'days'}. Earn a milestone reward every 3, 7, 14, 30, 60, 90, 180, and 365 days.',
-                child: PulseGlow(
-                  active: StreakEngine.milestones.contains(
-                    progress.streakCount,
-                  ),
-                  child: StatPill(
-                    icon: const Icon(Icons.local_fire_department),
-                    label: '${progress.streakCount} day streak',
-                    tint: StatPillTint.orange,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              // BL-08 / BL-29 — plain-English free-games allowance on the stat strip.
-              Semantics(
-                label:
-                    '${progress.freeGamesRemaining} of 25 free games remaining today. Resets at midnight. Share miToosa for +40 bonus games.',
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            Semantics(
+              label:
+                  'Daily streak: ${progress.streakCount} ${progress.streakCount == 1 ? 'day' : 'days'}. Earn a milestone reward every 3, 7, 14, 30, 60, 90, 180, and 365 days.',
+              child: PulseGlow(
+                active: StreakEngine.milestones.contains(progress.streakCount),
                 child: StatPill(
-                  icon: const Icon(Icons.sports_esports_outlined),
-                  label: '${progress.freeGamesRemaining}/25 free games',
-                  tint: StatPillTint.amber,
-                  glow: true,
+                  icon: const Icon(Icons.local_fire_department),
+                  label: '${progress.streakCount} day streak',
+                  tint: StatPillTint.orange,
                 ),
               ),
-              const SizedBox(width: 8),
-              StatPill(
-                icon: const Icon(Icons.star),
-                label:
-                    '${progress.levelStars.values.fold<int>(0, (a, b) => a + b)} stars',
-                tint: StatPillTint.purple,
+            ),
+            // BL-08 / BL-29 — plain-English free-games allowance on the stat strip.
+            Semantics(
+              label:
+                  '${progress.freeGamesRemaining} of 25 free games remaining today. Resets at midnight. Share miToosa for +40 bonus games.',
+              child: StatPill(
+                icon: const Icon(Icons.sports_esports_outlined),
+                label: '${progress.freeGamesRemaining}/25 free games',
+                tint: StatPillTint.amber,
               ),
-              const SizedBox(width: 8),
-              StatPill(
-                icon: const Icon(Icons.bolt_outlined),
-                label: '${progress.totalXP} XP',
-                tint: StatPillTint.blue,
-              ),
-            ],
-          ),
+            ),
+            StatPill(
+              icon: const Icon(Icons.star),
+              label:
+                  '${progress.levelStars.values.fold<int>(0, (a, b) => a + b)} stars',
+              tint: StatPillTint.purple,
+            ),
+            StatPill(
+              icon: const Icon(Icons.bolt_outlined),
+              label: '${progress.totalXP} XP',
+              tint: StatPillTint.blue,
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        Semantics(
-          button: true,
-          label: 'Game modes: daily challenge, endless, sprint and practice',
-          child: GestureDetector(
-            onTap: () {
-              // Coins live in saved progress; refresh the screen on change.
-              final container = ProviderScope.containerOf(
-                context,
-                listen: false,
-              );
-              final wallet = ProgressCoinWallet(
-                container.read(persistenceProvider),
-                widget.progress.playerId,
-                onChanged: () => container.invalidate(playerProgressProvider),
-              );
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ModeSelectScreen(
-                    wallet: wallet,
-                    gate: ProgressFreeGameGate(
-                      container.read(persistenceProvider),
-                      widget.progress.playerId,
-                      onChanged: () =>
-                          container.invalidate(playerProgressProvider),
-                    ),
-                    analytics: container.read(analyticsSinkProvider),
+        QuickModes(
+          onOpen: () {
+            // Coins live in saved progress; refresh the screen on change.
+            final container = ProviderScope.containerOf(context, listen: false);
+            final wallet = ProgressCoinWallet(
+              container.read(persistenceProvider),
+              widget.progress.playerId,
+              onChanged: () => container.invalidate(playerProgressProvider),
+            );
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ModeSelectScreen(
+                  wallet: wallet,
+                  gate: ProgressFreeGameGate(
+                    container.read(persistenceProvider),
+                    widget.progress.playerId,
+                    onChanged: () =>
+                        container.invalidate(playerProgressProvider),
                   ),
+                  analytics: container.read(analyticsSinkProvider),
                 ),
-              );
-            },
-            child: GlassCard(
-              borderRadius: AethericPulseDark.radiusCard,
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  const Icon(Icons.bolt, color: AethericPulseDark.brandBlue),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Game modes',
-                            style: AethericPulseDark.headlineMd(),
-                          ),
-                          Text(
-                            'Daily, endless, sprint, practice',
-                            style: AethericPulseDark.label(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right),
-                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        if (recommended != null) ...[
+          RecommendedTrackCard(
+            track: recommended,
+            progress: progress,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => TrackDetailScreen(track: recommended),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: 12),
+        ],
+        DailyGoalCard(progress: progress, now: now),
+        const SizedBox(height: 12),
+        WeekStrip(progress: progress, now: now),
         const SizedBox(height: 16),
         // AC-002: Filter chips
         _FilterChips(
@@ -325,8 +304,6 @@ class _TracksBodyState extends State<_TracksBody> {
                   .toList(),
             ),
         ],
-        const SizedBox(height: 16),
-        _StatsCard(progress: progress),
       ],
     );
   }
@@ -454,115 +431,73 @@ class _DailySparkHero extends StatelessWidget {
     final h = remaining.inHours;
     final m = remaining.inMinutes % 60;
 
-    const skillLabels = ['Pattern', 'Logic', 'Memory', 'Speed', 'Spatial'];
-
     return GlassCard(
       borderRadius: AethericPulseDark.radiusCard,
       padding: const EdgeInsets.all(AethericPulseDark.spaceLg),
-      child: Stack(
-        clipBehavior: Clip.none,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Brand-blue glow bloom top-right
-          Positioned(
-            top: -60,
-            right: -60,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    theme.brandBlue.withValues(alpha: 0.25),
-                    Colors.transparent,
+          Text(
+            'Daily spark · resets in ${h}h ${m}m',
+            style: theme.label(color: theme.brandBlue),
+          ),
+          const SizedBox(height: 6),
+          Text("Today's session", style: theme.headlineLg()),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              ProgressRing(
+                percent: (gamesComplete / 5 * 100).clamp(0, 100).toDouble(),
+                size: 84,
+                strokeWidth: 7,
+                centerChild: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('$gamesComplete/5', style: theme.headlineMd()),
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: List.generate(5, (i) {
+                        final done = i < gamesComplete;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: done
+                                  ? theme.brandBlue
+                                  : theme.dotPendingFill,
+                              border: Border.all(
+                                color: done
+                                    ? theme.brandBlue
+                                    : theme.dotPendingBorder,
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      gamesComplete >= 5
+                          ? 'Session complete. Nice work!'
+                          : '${5 - gamesComplete} to go: pattern, logic, memory, speed, spatial',
+                      style: theme.label(color: theme.fgMuted),
+                    ),
                   ],
                 ),
               ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Eyebrow timer
-              Text(
-                'Daily spark · resets in ${h}h ${m}m',
-                style: theme.label(color: theme.brandBlue),
-              ),
-              const SizedBox(height: 8),
-              Text("Today's session", style: theme.headlineLg()),
-              const SizedBox(height: 20),
-              // ProgressRing N/5 + skill dot sequence
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ProgressRing(
-                    percent: (gamesComplete / 5 * 100).clamp(0, 100).toDouble(),
-                    size: 96,
-                    strokeWidth: 7,
-                    centerChild: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('$gamesComplete/5', style: theme.headlineMd()),
-                          Text('games', style: theme.label()),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 5-dot sequence row
-                        Row(
-                          children: List.generate(5, (i) {
-                            final done = i < gamesComplete;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: Container(
-                                width: 10,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: done
-                                      ? theme.brandBlue
-                                      : theme.dotPendingFill,
-                                  border: Border.all(
-                                    color: done
-                                        ? theme.brandBlue
-                                        : theme.dotPendingBorder,
-                                    width: 1,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                        const SizedBox(height: 10),
-                        // Skill labels
-                        ...List.generate(5, (i) {
-                          final done = i < gamesComplete;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 2),
-                            child: Text(
-                              skillLabels[i],
-                              style: theme.label(
-                                color: done ? theme.fg : theme.fgMuted,
-                              ),
-                            ),
-                          );
-                        }),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              StartSessionButton(onPressed: onStart),
             ],
           ),
+          const SizedBox(height: 16),
+          StartSessionButton(onPressed: onStart),
         ],
       ),
     );
@@ -611,9 +546,6 @@ class _FilterChips extends StatelessWidget {
                         : theme.chipInactiveBorder,
                     width: 1,
                   ),
-                  boxShadow: active && theme.isDark
-                      ? AethericPulseDark.blueGlow
-                      : null,
                 ),
                 child: Text(
                   label[0].toUpperCase() + label.substring(1),
@@ -626,92 +558,6 @@ class _FilterChips extends StatelessWidget {
           );
         }).toList(),
       ),
-    );
-  }
-}
-
-// ─── Stats card ────────────────────────────────────────────────────────────────
-
-// ─── Stats card ────────────────────────────────────────────────────────────────
-
-class _StatsCard extends StatelessWidget {
-  final PlayerProgress progress;
-
-  const _StatsCard({required this.progress});
-
-  @override
-  Widget build(BuildContext context) {
-    final history = progress.adaptiveHistory;
-    final accuracy = history.isNotEmpty
-        ? ((history.where((r) => r >= 4).length / history.length) * 100)
-              .clamp(0, 100)
-              .toDouble()
-        : 92.0;
-
-    return GlassCard(
-      borderRadius: AethericPulseDark.radiusCard,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.monitor_heart_outlined,
-                size: 22,
-                color: AethericPulseDark.brandBlue,
-              ),
-              const SizedBox(width: 8),
-              Text('Stats', style: AethericPulseDark.headlineMd()),
-            ],
-          ),
-          const SizedBox(height: 18),
-          _LabeledBar(
-            label: 'Accuracy',
-            value: '${accuracy.toStringAsFixed(0)}%',
-            percent: accuracy,
-            valueColor: AethericPulseDark.brandBlue,
-          ),
-          const SizedBox(height: 16),
-          const _LabeledBar(
-            label: 'Reaction Time',
-            value: '0.8s',
-            percent: 75,
-            valueColor: AethericPulseDark.brandPurple,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LabeledBar extends StatelessWidget {
-  final String label;
-  final String value;
-  final double percent;
-  final Color valueColor;
-
-  const _LabeledBar({
-    required this.label,
-    required this.value,
-    required this.percent,
-    required this.valueColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: AethericPulseDark.label()),
-            Text(value, style: AethericPulseDark.label(color: valueColor)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        KineticProgressBar(value: percent / 100, height: 3.0),
-      ],
     );
   }
 }
